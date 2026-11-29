@@ -32,6 +32,8 @@ export function MediaFrame({ media, sizes, aspect, priority, focus, className }:
       return <SocialVideo video={media.video} sizes={sizes} className={className} />
     case 'illustration':
       return <RoseCluster count={media.roses} gypsophila={media.roses >= 50} className={className} />
+    case 'tiktok':
+      return null // TikTok-video's worden door SocialSection met TikTokPlayer getoond
     case 'placeholder':
       return <MediaPlaceholder label={media.label} tone={media.tone} aspect={aspect} className={cn(className)} />
   }

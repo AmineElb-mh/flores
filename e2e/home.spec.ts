@@ -135,3 +135,27 @@ test('de gekozen aantal-pill schuift mee en de prijs telt naar het nieuwe bedrag
   await expect(page.locator('#collectie').getByText('100 rozen: € 150')).toBeAttached()
   await expect(page.locator('#collectie [aria-hidden="true"]').filter({ hasText: '€ 150' })).toBeVisible()
 })
+
+test('TikTok: niets naar TikTok vóór de klik, daarna de speler, en maar één tegelijk', async ({ page }) => {
+  const tiktokRequests: string[] = []
+  page.on('request', (r) => r.url().includes('tiktok.com') && tiktokRequests.push(r.url()))
+  await page.route('**://www.tiktok.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<html><body>speler</body></html>' }))
+
+  await openHome(page)
+  await page.locator('#volg-ons').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(1200)
+  // Privacy: pas bij afspelen laden we iets van TikTok
+  expect(tiktokRequests, 'geen verzoeken naar TikTok bij het laden').toEqual([])
+  await expect(page.locator('iframe')).toHaveCount(0)
+
+  await page.getByRole('button', { name: /Speel video af: Your wife just gave birth/ }).click()
+  const first = page.locator('iframe[title^="Your wife just gave birth"]')
+  await expect(first).toHaveAttribute('src', /tiktok\.com\/player\/v1\/7676775184619113750\?.*autoplay=1.*muted=1/)
+  expect(tiktokRequests.length).toBeGreaterThan(0)
+
+  // Tweede video: de eerste valt terug op zijn poster
+  await page.getByRole('button', { name: /Speel video af: FLORES. op TikTok/ }).click()
+  await expect(page.locator('iframe')).toHaveCount(1)
+  await expect(page.locator('iframe[src*="7575389451866672417"]')).toBeAttached()
+  await expect(page.getByRole('button', { name: /Speel video af: Your wife/ })).toBeVisible()
+})

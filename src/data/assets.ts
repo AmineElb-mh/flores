@@ -57,6 +57,9 @@ const photoMeta: Record<string, Pick<Photo, 'alt' | 'people' | 'credit'>> = {
   'kegelboeket-salon': {
     alt: 'Klein boeket met roze rozen, een gerbera en witte trosrozen in een witte FLORES.-kegel, in een barokke salon',
   },
+  'boeket-geboorte': {
+    alt: 'Groot roze boeket in een witte hoedendoos met het FLORES.-logo: roze en paarse rozen, hortensia, roze lelies, anjers en gipskruid',
+  },
   'rozen-10': {
     alt: 'Boeket van 10 rode rozen met witte gipskruid-trosjes in zwart-grijs verpakkingspapier, met een FLORES.-label',
     people: 'Persoon half in beeld, zonder gezicht',
@@ -123,6 +126,8 @@ export type Media =
   /** CSS-rozen uit het design (geen foto nodig). */
   | { kind: 'illustration'; roses: number }
   /** Ontbrekend materiaal — toont een placeholder in merkstijl. */
+  /** TikTok-video: speler laadt pas na een klik (geen externe scripts bij het openen van de pagina). */
+  | { kind: 'tiktok'; id: string; title: string; caption: string; tone: 'blush' | 'rose' | 'terracotta' }
   | { kind: 'placeholder'; label: string; tone: 'blush' | 'rose' | 'terracotta' | 'cream' }
 
 const photo = (id: PhotoId): Media => ({ kind: 'photo', photo: photos[id] })
@@ -136,6 +141,13 @@ const bouquetPhoto = (n: number, fallback?: PhotoId): Media => {
   if (own) return { kind: 'photo', photo: own }
   return fallback ? photo(fallback) : roses(n)
 }
+const tiktok = (id: string, title: string, caption: string, tone: 'blush' | 'rose' | 'terracotta'): Media => ({
+  kind: 'tiktok',
+  id,
+  title,
+  caption,
+  tone,
+})
 const roses = (n: number): Media => ({ kind: 'illustration', roses: n })
 const placeholder = (label: string, tone: Extract<Media, { kind: 'placeholder' }>['tone']): Media => ({
   kind: 'placeholder',
@@ -160,13 +172,14 @@ export const roles = {
   // Voor elk moment
   'moment-aanzoek': photo('aanzoek-deen'),
   'moment-bruiloft': photo('bruiloft-henna'),
-  'moment-geboorte': placeholder('Foto geboorteboeket', 'blush'),
+  'moment-geboorte': photo('boeket-geboorte'),
   'moment-verjaardag': photo('basket-roze-lelies'),
   'moment-gewoon-omdat': photo('kegelboeket-salon'),
 
   // Social-sectie: drie verticale videokaders (design) + foto-mozaïek
-  'social-video-1': placeholder('Video 1', 'blush'),
-  'social-video-2': placeholder('Video 2', 'rose'),
+  // TikTok-video's (id uit de embedcode van de klant). [LET OP] video 2 en 3 hadden dezelfde id: 3 is nog een placeholder.
+  'social-video-1': tiktok('7676775184619113750', 'Your wife just gave birth to a baby girl', 'Een boeket voor de bevalling', 'blush'),
+  'social-video-2': tiktok('7575389451866672417', 'FLORES. op TikTok', 'Bekijk het op TikTok', 'rose'),
   'social-video-3': placeholder('Video 3', 'terracotta'),
   // Zonder hero- en salonfoto, die staan al elders op de homepage
   'social-grid': [

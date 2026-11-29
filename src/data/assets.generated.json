@@ -22,6 +22,17 @@
     ],
     "color": "#c8b8a8"
   },
+  "boeket-geboorte": {
+    "path": "/assets/social/photos/boeket-geboorte",
+    "width": 894,
+    "height": 898,
+    "widths": [
+      480,
+      768,
+      894
+    ],
+    "color": "#b8a8a8"
+  },
   "boeket-namen-datum": {
     "path": "/assets/social/photos/boeket-namen-datum",
     "width": 3072,

@@ -1,6 +1,8 @@
 import { motion } from 'motion/react'
+import { useState } from 'react'
 import { InstagramIcon, TikTokIcon } from '@/components/brand/SocialIcons'
 import { MediaFrame } from '@/components/media/MediaFrame'
+import { TikTokPlayer } from '@/components/media/TikTokPlayer'
 import { reveal } from '@/components/motion/reveal'
 import { buttonVariants } from '@/components/ui/button'
 import { site } from '@/config/site'
@@ -23,6 +25,8 @@ const follow = buttonVariants({ variant: 'outline', className: 'px-5 py-3 lg:px-
  * Kaderhoogte volgt de schermhoogte (dvh), breedte = hoogte × 9/16. De foto's staan in PhotoSection.
  */
 export function SocialSection() {
+  // Eén speler tegelijk: een nieuwe klik vervangt de vorige weer door zijn poster
+  const [playing, setPlaying] = useState<number | null>(null)
   return (
     <section
       id="volg-ons"
@@ -45,6 +49,9 @@ export function SocialSection() {
             <TikTokIcon /> <span className="sr-only lg:not-sr-only">Volg ons op</span> TikTok
           </a>
         </div>
+        <p className="mt-4 max-w-[380px] text-label leading-snug text-ink-muted lg:mt-6">
+          Een video start pas als je op afspelen drukt. Dan laadt de TikTok-speler, met de cookies van TikTok.
+        </p>
       </div>
 
       {/* Mobiel: horizontaal swipen; desktop: drie kaders naast elkaar */}
@@ -61,7 +68,18 @@ export function SocialSection() {
               v.className,
             )}
           >
-            <MediaFrame media={v.media} sizes="300px" aspect="9/16" className="rounded-card" />
+            {v.media.kind === 'tiktok' ? (
+              <TikTokPlayer
+                id={v.media.id}
+                title={v.media.title}
+                caption={v.media.caption}
+                tone={v.media.tone}
+                active={playing === i}
+                onPlay={() => setPlaying(i)}
+              />
+            ) : (
+              <MediaFrame media={v.media} sizes="300px" aspect="9/16" className="rounded-card" />
+            )}
           </motion.li>
         ))}
       </ul>
