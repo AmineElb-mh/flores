@@ -1,7 +1,9 @@
 import { ArrowUpRight } from 'lucide-react'
+import { motion } from 'motion/react'
 import { Link } from 'react-router'
 import { FitCanvas, Placed, type Box } from '@/components/canvas/Canvas'
 import { MediaFrame } from '@/components/media/MediaFrame'
+import { reveal } from '@/components/motion/reveal'
 import { RoseCluster } from '@/components/roses/RoseCluster'
 import type { RoseTone } from '@/components/roses/roseGeometry'
 import { whatsappUrl } from '@/config/site'
@@ -25,7 +27,7 @@ const layout: Record<RoseCount, { m: Box; d: Box; colors?: RoseTone[] }> = {
   150: { m: [14, 420, 200], d: [650, 310, 300] },
 }
 
-function Tier({ count, price }: { count: RoseCount; price: number }) {
+function Tier({ count, price, index }: { count: RoseCount; price: number; index: number }) {
   const { m, d, colors } = layout[count]
   const setCount = useBouquetStore((s) => s.setCount)
   const media = roles[`collectie-${count}` as Role]
@@ -33,6 +35,7 @@ function Tier({ count, price }: { count: RoseCount; price: number }) {
 
   return (
     <Placed m={m} d={d}>
+      <motion.div {...reveal(index * 0.08, 30, 0.2)}>
       <Link
         to={`/configurator?rozen=${count}`}
         onClick={() => setCount(count)}
@@ -67,6 +70,7 @@ function Tier({ count, price }: { count: RoseCount; price: number }) {
           />
         </span>
       </Link>
+      </motion.div>
     </Placed>
   )
 }
@@ -77,7 +81,7 @@ export function CollectionSection() {
     <section
       id="collectie"
       aria-labelledby="collectie-title"
-      className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start flex-col pt-6 pb-4 lg:pt-10"
+      className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start snap-always flex-col pt-6 pb-4 lg:pt-10"
     >
       <SectionHeading number="01." id="collectie-title" size="lg">
         Hoeveel <em>liefde</em> past er
@@ -87,8 +91,8 @@ export function CollectionSection() {
       </p>
 
       <FitCanvas m={[390, 700]} d={[1440, 720]}>
-        {ROSE_TIERS.map((t) => (
-          <Tier key={t.count} {...t} />
+        {ROSE_TIERS.map((t, i) => (
+          <Tier key={t.count} {...t} index={i} />
         ))}
         <Placed m={[232, 470, 150]} d={[1010, 470, 330]}>
           <p className="font-script text-[length:max(1.75rem,8cqw)] leading-tight text-rose-700 lg:text-[length:max(2rem,2.4cqw)]">

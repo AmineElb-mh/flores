@@ -20,7 +20,7 @@ const home = ['#collectie', '#teller', '#momenten', '#volg-ons', 'section[aria-l
 const browser = await chromium.launch({ channel: 'chrome' })
 let problems = 0
 for (const [name, opts] of screens) {
-  const ctx = await browser.newContext({ ...opts, reducedMotion: 'reduce' })
+  const ctx = await browser.newContext({ ...opts })
   const page = await ctx.newPage()
   await page.goto(base + '/', { waitUntil: 'networkidle' })
   const vh = opts.viewport.height
@@ -40,6 +40,9 @@ for (const [name, opts] of screens) {
   const heroH = await page.evaluate(() => Math.round(document.querySelector('header').getBoundingClientRect().height + document.querySelector('section[aria-labelledby="hero-title"]').getBoundingClientRect().height))
   report.push(['hero+header', heroH, vh, heroH === vh || Math.abs(heroH - vh) <= 1 || heroH > vh ? (heroH > vh ? 'te hoog' : 'ok') : 'ok'])
   for (const sel of home) {
+    // Zoals een bezoeker: scroll naar de sectie en wacht tot de onthulanimaties klaar zijn
+    await page.evaluate((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'start', behavior: 'instant' }), sel)
+    await page.waitForTimeout(1500)
     const m = await measure(sel)
     if (!m) { report.push([sel, 'ontbreekt']); continue }
     const bad = m.over > 2 || m.w > 2 || m.contentH > Math.max(m.h, vh) + 2

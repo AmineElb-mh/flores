@@ -142,12 +142,19 @@ export default function ConfiguratorPage() {
                       disabled={i > reached}
                       aria-current={i === step ? 'step' : undefined}
                       className={cn(
-                        'relative rounded-full px-3.5 py-2 text-label tracking-label uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-                        i === step ? 'bg-ink text-cream' : 'hover:bg-gypsophila',
+                        'relative rounded-full px-3.5 py-2 text-label tracking-label uppercase transition-colors active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40',
+                        i === step ? 'text-cream' : 'hover:bg-gypsophila',
                       )}
                     >
-                      <span className="font-display text-sm normal-case">{pad(i + 1)}.</span>
-                      <span className={cn('pl-1.5', i !== step && 'sr-only')}>{s.title}</span>
+                      {i === step && (
+                        <motion.span
+                          layoutId="step-pill"
+                          className="absolute inset-0 rounded-full bg-ink"
+                          transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
+                        />
+                      )}
+                      <span className="relative font-display text-sm normal-case">{pad(i + 1)}.</span>
+                      <span className={cn('relative pl-1.5', i !== step && 'sr-only')}>{s.title}</span>
                     </button>
                   </li>
                 ))}

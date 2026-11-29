@@ -1,14 +1,23 @@
+import { useRef } from 'react'
 import { RoseCounter } from '@/components/counter/RoseCounter'
+import { useSectionProgress } from '@/hooks/useSectionProgress'
 
-/** Rozen-teller op een eigen scherm. */
+/**
+ * Rozen-teller op een eigen scherm. Scroll-gekoppeld: terwijl de sectie in beeld schuift (progress 0 → 1)
+ * groeit het boeket van 1 roos naar het gekozen aantal, en telt het getal mee.
+ * Bij prefers-reduced-motion staat het boeket meteen compleet.
+ */
 export function CounterSection() {
+  const ref = useRef<HTMLElement>(null)
+  const progress = useSectionProgress(ref, ['start end', 'start 0.15'], 1)
   return (
     <section
+      ref={ref}
       id="teller"
       aria-label="Rozen-teller"
-      className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start items-center"
+      className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start snap-always items-center"
     >
-      <RoseCounter className="w-full" />
+      <RoseCounter className="w-full" progress={progress} />
     </section>
   )
 }

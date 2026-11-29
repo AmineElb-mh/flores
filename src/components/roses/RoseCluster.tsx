@@ -1,3 +1,4 @@
+import { motion, useTransform, type MotionValue } from 'motion/react'
 import type { CSSProperties } from 'react'
 import { cn } from '@/lib/utils'
 import { roseSize, visualRoseCount } from './roseMath'
@@ -51,7 +52,46 @@ export function Gypsophila({ className, style }: { className?: string; style?: C
   )
 }
 
+/** Roos die tussen start en einde van de scrollvoortgang opengroeit (alleen transform + opacity). */
+function GrowRose({
+  progress,
+  index,
+  total,
+  tone,
+  rot,
+  box,
+}: {
+  progress: MotionValue<number>
+  index: number
+  total: number
+  tone: RoseTone
+  rot: number
+  box: CSSProperties
+}) {
+  // Van het hart naar buiten: roos 0 eerst, de buitenste laatst
+  const start = (index / total) * 0.7
+  const end = start + 0.3
+  const scale = useTransform(progress, [start, end], [0.15, 1])
+  const opacity = useTransform(progress, [start, start + 0.18], [0, 1])
+  return (
+    <motion.div className="absolute" style={{ ...box, scale, opacity }}>
+      <Rose color={tone} rotate={rot} className="w-full" />
+    </motion.div>
+  )
+}
+
+function GrowGypsophila({ progress }: { progress: MotionValue<number> }) {
+  const opacity = useTransform(progress, [0.35, 0.9], [0, 1])
+  return (
+    <motion.div className="absolute inset-0" style={{ opacity }}>
+      <Gypsophila className="size-full" />
+    </motion.div>
+  )
+}
+
 interface RoseClusterProps {
+  /** Scrollvoortgang 0 → 1: de rozen bloeien één voor één open. Weglaten = meteen compleet. */
+  progress?: MotionValue<number>
   /** Aantal rozen in het boeket. */
   count: number
   /** 1 of 2 kleuren. */
@@ -66,7 +106,7 @@ interface RoseClusterProps {
  * Boeket van SVG-rozen in een zonnebloemspiraal (gulden hoek).
  * Vult een vierkant kader en schaalt mee met de breedte.
  */
-export function RoseCluster({ count, colors = ['rood'], gypsophila = false, className, style }: RoseClusterProps) {
+export function RoseCluster({ count, colors = ['rood'], gypsophila = false, progress, className, style }: RoseClusterProps) {
   const n = visualRoseCount(count)
   const golden = 137.508 * (Math.PI / 180)
   const size = roseSize(n) * 1.12 // compenseert de schaduwmarge in de viewBox
@@ -79,23 +119,20 @@ export function RoseCluster({ count, colors = ['rood'], gypsophila = false, clas
     return { x: 50 + r * Math.cos(a), y: 50 + r * Math.sin(a), s, tone: toneFor(colors, i), rot: (i * 83) % 360 }
   })
 
+  const ordered = roses.map((r, i) => ({ ...r, i })).reverse() // buitenste eerst tekenen: het hart ligt bovenop
+
   return (
     <div aria-hidden="true" className={cn('relative aspect-square', className)} style={style}>
-      {gypsophila && <Gypsophila className="absolute inset-0 size-full" />}
-      {/* Van buiten naar binnen tekenen: middelste roos ligt bovenop */}
-      {[...roses].reverse().map((rose, i) => (
-        <Rose
-          key={i}
-          color={rose.tone}
-          rotate={rose.rot}
-          className="absolute"
-          style={{
-            width: `${rose.s}%`,
-            left: `${rose.x - rose.s / 2}%`,
-            top: `${rose.y - rose.s / 2}%`,
-          }}
-        />
-      ))}
+      {gypsophila &&
+        (progress ? <GrowGypsophila progress={progress} /> : <Gypsophila className="absolute inset-0 size-full" />)}
+      {ordered.map((rose) => {
+        const box = { width: `${rose.s}%`, left: `${rose.x - rose.s / 2}%`, top: `${rose.y - rose.s / 2}%` }
+        return progress ? (
+          <GrowRose key={rose.i} progress={progress} index={rose.i} total={n} tone={rose.tone} rot={rose.rot} box={box} />
+        ) : (
+          <Rose key={rose.i} color={rose.tone} rotate={rose.rot} className="absolute" style={box} />
+        )
+      })}
     </div>
   )
 }

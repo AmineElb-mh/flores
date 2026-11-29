@@ -9,7 +9,7 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-cream">
+    <footer className="snap-end bg-ink text-cream">
       <div className="px-page mx-auto flex max-w-page flex-col gap-12 py-14 md:flex-row md:items-end md:justify-between md:py-[70px]">
         <div>
           <Logo variant="wordmark" className="text-5xl md:text-[64px]" dotClassName="text-blush-400" />

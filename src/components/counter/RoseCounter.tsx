@@ -1,6 +1,9 @@
+import { motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { RadioGroup } from 'radix-ui'
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { Dot } from '@/components/brand/Dot'
+import { AnimatedEuro } from '@/components/motion/AnimatedEuro'
 import { RoseCluster } from '@/components/roses/RoseCluster'
 import { buttonVariants } from '@/components/ui/button'
 import { formatEuro } from '@/lib/format'
@@ -13,11 +16,18 @@ import { DELIVERY, PERSONALISATION_PRICES, ROSE_TIERS, roseTier, type RoseCount 
  * Past op één scherm: de boog is hoogte-gebonden (dvh), de tekst ernaast of eronder.
  * Inspiratie (Dribbble): aantal-selector direct naast de prijs; boeket steekt buiten zijn boogkader.
  */
-export function RoseCounter({ className }: { className?: string }) {
+export function RoseCounter({ className, progress }: { className?: string; progress?: MotionValue<number> }) {
   const count = useBouquetStore((s) => s.bouquet.count)
   const colors = useBouquetStore((s) => s.bouquet.colors)
   const setCount = useBouquetStore((s) => s.setCount)
   const price = roseTier(count).price
+
+  // Scroll-gekoppeld: het boeket groeit van 1 roos naar het gekozen aantal terwijl de sectie in beeld schuift
+  const fallback = useMotionValue(1)
+  const p = progress ?? fallback
+  const countMV = useMotionValue(count)
+  useEffect(() => countMV.set(count), [count, countMV])
+  const shown = useTransform(() => Math.max(1, Math.round(1 + (countMV.get() - 1) * p.get())))
 
   return (
     <div className={cn('grid items-center gap-5 lg:grid-cols-12 lg:gap-0', className)}>
@@ -29,11 +39,14 @@ export function RoseCounter({ className }: { className?: string }) {
             count={count}
             colors={colors}
             gypsophila
+            progress={progress}
             className="animate-in fade-in-0 zoom-in-90 duration-500 motion-reduce:animate-none"
           />
         </div>
         <span className="absolute bottom-4 left-1/2 -translate-x-1/2 font-script text-2xl whitespace-nowrap text-rose-700 lg:bottom-6 lg:text-3xl">
-          {count} rozen
+          <span aria-hidden="true">
+            <motion.span>{shown}</motion.span> rozen
+          </span>
         </span>
       </div>
 
@@ -58,17 +71,26 @@ export function RoseCounter({ className }: { className?: string }) {
               key={t.count}
               value={String(t.count)}
               aria-label={`${t.count} rozen, ${formatEuro(t.price)}`}
-              className="min-w-14 rounded-full border border-ink px-4 py-3 text-pill font-medium tracking-pill transition-colors hover:bg-ink hover:text-cream data-[state=checked]:border-rose-700 data-[state=checked]:bg-rose-700 data-[state=checked]:text-white lg:min-w-[4.25rem] lg:px-5 lg:py-3.5"
+              className="relative min-w-14 rounded-full border border-ink px-4 py-3 text-pill font-medium tracking-pill transition-[color,transform] hover:text-rose-700 active:scale-[0.96] data-[state=checked]:border-rose-700 data-[state=checked]:text-white data-[state=checked]:hover:text-white lg:min-w-[4.25rem] lg:px-5 lg:py-3.5"
             >
-              {t.count}
+              {t.count === count && (
+                <motion.span
+                  layoutId="count-pill"
+                  className="absolute -inset-px rounded-full bg-rose-700"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                />
+              )}
+              <span className="relative">{t.count}</span>
             </RadioGroup.Item>
           ))}
         </RadioGroup.Root>
 
         <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-1 lg:mt-9">
-          <p aria-live="polite" aria-atomic="true" className="font-display text-[clamp(3rem,7vw,5.5rem)] leading-none">
-            <span className="sr-only">{count} rozen: </span>
-            {formatEuro(price)}
+          <p className="font-display text-[clamp(3rem,7vw,5.5rem)] leading-none">
+            <span className="sr-only" aria-live="polite" aria-atomic="true">
+              {count} rozen: {formatEuro(price)}
+            </span>
+            <AnimatedEuro cents={price} />
           </p>
           <p className="pb-1 text-nav text-ink-muted lg:pb-2">incl. gipskruid-rand</p>
         </div>

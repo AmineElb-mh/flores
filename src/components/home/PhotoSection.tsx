@@ -1,4 +1,8 @@
+import { motion, useTransform, type MotionValue } from 'motion/react'
+import { useRef } from 'react'
 import { MediaFrame } from '@/components/media/MediaFrame'
+import { reveal } from '@/components/motion/reveal'
+import { useSectionProgress } from '@/hooks/useSectionProgress'
 import { roles } from '@/data/assets'
 
 /**
@@ -12,17 +16,30 @@ const mosaic = [
   { ratio: 1, focus: '50% 40%', lift: 'mt-8 lg:mt-16' },
 ]
 
+/** Foto die tijdens het scrollen met eigen snelheid meebeweegt (alleen transform); in rust (0,5) staat hij op zijn plek. */
+function ParallaxPhoto({ progress, speed, ...props }: { progress: MotionValue<number>; speed: number } & React.ComponentProps<typeof motion.li>) {
+  const y = useTransform(progress, [0, 1], [speed * 50, speed * -50])
+  return <motion.li {...props} style={{ ...props.style, y }} />
+}
+
 export function PhotoSection() {
+  const ref = useRef<HTMLElement>(null)
+  const progress = useSectionProgress(ref, ['start end', 'end start'], 0.5)
   return (
     <section
+      ref={ref}
+      id="fotos"
       aria-label="Foto's van FLORES."
-      className="px-page mx-auto flex h-dvh min-h-[560px] max-w-page snap-start flex-col justify-center gap-4 lg:gap-8"
+      className="px-page mx-auto flex h-dvh min-h-[560px] max-w-page snap-start snap-always flex-col justify-center gap-4 lg:gap-8"
     >
       <p className="font-script text-script-lg text-rose-700 lg:text-center">elk boeket een verhaal</p>
       <ul className="grid grid-cols-2 items-start gap-3 lg:flex lg:gap-6">
         {roles['social-grid'].map((media, i) => (
-          <li
+          <ParallaxPhoto
             key={i}
+            progress={progress}
+            speed={[0.6, -0.4, 0.9, -0.7][i] ?? 0}
+            {...reveal(i * 0.1, 40, 0.2)}
             style={{ '--ar': mosaic[i]?.ratio } as React.CSSProperties}
             className={`h-[26dvh] lg:h-[min(54dvh,500px)] lg:min-w-0 lg:flex-[var(--ar)_1_0%] ${mosaic[i]?.lift ?? ''}`}
           >
@@ -32,7 +49,7 @@ export function PhotoSection() {
               focus={mosaic[i]?.focus}
               className="size-full rounded-card"
             />
-          </li>
+          </ParallaxPhoto>
         ))}
       </ul>
     </section>

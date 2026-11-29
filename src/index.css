@@ -262,10 +262,13 @@ svg.lucide {
   :root {
     --header-h: 6rem;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-snap-type: y proximity;
-    }
+}
+
+/* Scroll-snap alleen op pagina's die dat vragen (html.snap-page, zie useSnapPage) en alleen als er
+   genoeg schermhoogte is, zodat inhoud nooit vastzit. Header en secties snappen op hun bovenkant. */
+@media (min-height: 600px) {
+  html.snap-page {
+    scroll-snap-type: y mandatory;
   }
 }
 

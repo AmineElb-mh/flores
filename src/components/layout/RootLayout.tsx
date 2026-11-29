@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import { Suspense, useEffect } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { RoseSprite } from '@/components/roses/RoseSprite'
@@ -25,6 +26,7 @@ function useHashScroll() {
 export function RootLayout() {
   useHashScroll()
   return (
+    <MotionConfig reducedMotion="user">
     <div className="flex min-h-svh flex-col overflow-x-clip">
       <RoseSprite />
       <a
@@ -43,5 +45,6 @@ export function RootLayout() {
       <Toaster position="top-center" />
       <ScrollRestoration getKey={(loc) => loc.pathname} />
     </div>
+    </MotionConfig>
   )
 }

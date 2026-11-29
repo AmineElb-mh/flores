@@ -1,4 +1,6 @@
 import { ShoppingBag } from 'lucide-react'
+import { useAnimate } from 'motion/react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { mainNav } from '@/config/navigation'
@@ -10,9 +12,16 @@ const navLink =
 
 export function SiteHeader() {
   const count = useCartCount()
+  // Micro-interactie: het wagentje maakt een kleine sprong als er een boeket bijkomt
+  const [scope, animate] = useAnimate<HTMLAnchorElement>()
+  const previous = useRef(count)
+  useEffect(() => {
+    if (count > previous.current && scope.current) void animate(scope.current, { scale: [1, 1.25, 1] }, { duration: 0.45 })
+    previous.current = count
+  }, [count, animate, scope])
 
   return (
-    <header className="relative z-20">
+    <header className="relative z-20 snap-start snap-always">
       <nav
         aria-label="Hoofdnavigatie"
         className="px-page mx-auto grid h-[var(--header-h)] max-w-page grid-cols-[1fr_auto_1fr] items-center"
@@ -38,6 +47,7 @@ export function SiteHeader() {
         {/* Rechts: winkelwagen */}
         <div className="flex justify-end">
           <Link
+            ref={scope}
             to="/winkelwagen"
             className={`${navLink} flex items-center gap-2`}
             aria-label={`Winkelwagen, ${count} ${count === 1 ? 'item' : 'items'}`}

@@ -1,4 +1,5 @@
 import { Dot } from '@/components/brand/Dot'
+import { AnimatedEuro } from '@/components/motion/AnimatedEuro'
 import { Button } from '@/components/ui/button'
 import { formatEuro } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -37,8 +38,11 @@ export function PriceSummary({
           Totaal
           <Dot />
         </span>
-        <span className={cn('font-display leading-none', compact ? 'text-[32px]' : 'text-[40px]')} aria-live="polite">
-          {formatEuro(quote.total)}
+        <span className={cn('font-display leading-none', compact ? 'text-[32px]' : 'text-[40px]')}>
+          <span className="sr-only" aria-live="polite" aria-atomic="true">
+            Totaal {formatEuro(quote.total)}
+          </span>
+          <AnimatedEuro cents={quote.total} />
         </span>
       </div>
       {onSubmit && (

@@ -1,3 +1,5 @@
+import { motion } from 'motion/react'
+import { reveal } from '@/components/motion/reveal'
 import { cn } from '@/lib/utils'
 import type { ReactNode } from 'react'
 import { Dot } from '@/components/brand/Dot'
@@ -25,10 +27,10 @@ export function SectionHeading({
   return (
     <div className={cn(inline ? 'flex flex-wrap items-baseline gap-x-5 gap-y-2' : 'flex flex-col gap-2.5', className)}>
       <span className={cn('font-display text-xl', numberClassName)}>{number}</span>
-      <h2 id={id} className={cn('font-display font-normal text-balance', sizes[size])}>
+      <motion.h2 id={id} className={cn('font-display font-normal text-balance', sizes[size])} {...reveal(0.05, 24, 0.6)}>
         {children}
         <Dot />
-      </h2>
+      </motion.h2>
     </div>
   )
 }

@@ -1,5 +1,7 @@
+import { motion } from 'motion/react'
 import { InstagramIcon, TikTokIcon } from '@/components/brand/SocialIcons'
 import { MediaFrame } from '@/components/media/MediaFrame'
+import { reveal } from '@/components/motion/reveal'
 import { buttonVariants } from '@/components/ui/button'
 import { site } from '@/config/site'
 import { roles } from '@/data/assets'
@@ -25,7 +27,7 @@ export function SocialSection() {
     <section
       id="volg-ons"
       aria-labelledby="social-title"
-      className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start flex-col justify-center gap-6 lg:flex-row lg:items-end lg:gap-10"
+      className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start snap-always flex-col justify-center gap-6 lg:flex-row lg:items-end lg:gap-10"
     >
       <div className="lg:flex-1 lg:pb-[7dvh]">
         <SectionHeading number="03." id="social-title" size="md" inline={false}>
@@ -51,13 +53,14 @@ export function SocialSection() {
         className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:items-end lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0"
       >
         {videoFrames.map((v, i) => (
-          <li
+          <motion.li
             key={i}
+            {...reveal(0.15 + i * 0.12, 60, 0.2)}
             style={{ width: `calc(${VIDEO_H} * 9 / 16)` }}
             className={cn('shrink-0 snap-center', v.className)}
           >
             <MediaFrame media={v.media} sizes="230px" aspect="9/16" className="rounded-card" />
-          </li>
+          </motion.li>
         ))}
       </ul>
     </section>

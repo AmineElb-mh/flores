@@ -1,5 +1,7 @@
 import { MessageCircle, PartyPopper, MapPin, Star } from 'lucide-react'
+import { motion } from 'motion/react'
 import { MediaFrame } from '@/components/media/MediaFrame'
+import { reveal } from '@/components/motion/reveal'
 import { Rose } from '@/components/roses/RoseCluster'
 import { buttonVariants } from '@/components/ui/button'
 import { site, whatsappUrl } from '@/config/site'
@@ -25,10 +27,10 @@ export function FlowerbarSection() {
     <section
       id="flowerbar"
       aria-labelledby="flowerbar-title"
-      className="px-page mx-auto flex h-dvh min-h-[620px] max-w-page snap-start items-center"
+      className="px-page mx-auto flex h-dvh min-h-[620px] max-w-page snap-start snap-always items-center"
     >
       <div className="grid w-full items-center gap-4 lg:grid-cols-12 lg:gap-0">
-        <div className="relative mx-auto w-[calc(25dvh*3/4)] lg:col-span-5 lg:mx-0 lg:w-[calc(min(78dvh,720px)*3/4)]">
+        <motion.div {...reveal(0, 50, 0.3)} className="relative mx-auto w-[calc(25dvh*3/4)] lg:col-span-5 lg:mx-0 lg:w-[calc(min(78dvh,720px)*3/4)]">
           <div className="relative overflow-hidden rounded-arch">
             <MediaFrame media={roles.flowerbar} sizes="(min-width: 1024px) 40vw, 40vw" aspect="3/4" focus="50% 60%" />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-cream/55 via-transparent to-transparent" />
@@ -36,9 +38,9 @@ export function FlowerbarSection() {
           </div>
           <Rose className="absolute -bottom-5 -left-4 w-16 lg:-bottom-8 lg:-left-6 lg:w-36" />
           <Rose color="roze" rotate={40} className="absolute -bottom-1 left-10 w-10 lg:-bottom-2 lg:left-24 lg:w-20" />
-        </div>
+        </motion.div>
 
-        <div className="relative lg:col-span-6 lg:col-start-7">
+        <motion.div {...reveal(0.15, 40, 0.3)} className="relative lg:col-span-6 lg:col-start-7">
           <SectionHeading number="04." id="flowerbar-title" size="md" inline={false}>
             De <em>Flowerbar</em>
           </SectionHeading>
@@ -93,7 +95,7 @@ export function FlowerbarSection() {
               ))}
             </ul>
           </figure>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

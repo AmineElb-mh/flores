@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 const pill =
-  'inline-flex min-h-12 items-center gap-2 rounded-full border border-ink px-5 py-3 text-pill font-medium tracking-pill transition-colors hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:border-line disabled:text-ink-muted disabled:hover:bg-transparent lg:px-[30px] lg:py-4'
+  'inline-flex min-h-12 items-center gap-2 rounded-full border border-ink px-5 py-3 text-pill font-medium tracking-pill transition-[color,background-color,transform] hover:bg-ink hover:text-cream active:scale-[0.97] disabled:cursor-not-allowed disabled:border-line disabled:text-ink-muted disabled:hover:bg-transparent lg:px-[30px] lg:py-4'
 const pillOn = 'border-rose-700 bg-rose-700 text-white hover:bg-rose-950 hover:text-white'
 
 export interface PillOption<T extends string> {
