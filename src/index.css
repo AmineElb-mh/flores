@@ -256,13 +256,13 @@ svg.lucide {
  * --header-h: vaste (sticky) headerhoogte; header + sectie samen zijn exact 100dvh.
  */
 :root {
-  --header-h: 4.5rem;
+  --header-h: 4rem;
   /* 1 "sv" = 1% van het scherm onder de vaste header. Secties zijn 100sv hoog; maten in sv schalen mee. */
   --sv: calc((100dvh - var(--header-h)) / 100);
 }
 @media (width >= 64rem) {
   :root {
-    --header-h: 6rem;
+    --header-h: 5rem;
   }
 }
 

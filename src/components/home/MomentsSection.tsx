@@ -52,7 +52,7 @@ function Crossfade({ id, children }: { id: string; children: React.ReactNode }) 
 
 /**
  * Voor elk moment — een groot typografisch lijstje links, rechts een foto die per moment wisselt.
- * Eerder een terracotta blok met pills; nu editorial: grote Bodoni-namen (actief = cursief, rozenrood en naar voren geschoven),
+ * Eerder een terracotta blok met pills; nu editorial: grote Bodoni-namen (actief = rozenrode bol, cursief, rozenrood en naar voren geschoven),
  * een grote foto met terracotta paneel erachter, en de volgende foto die er schuin overheen valt.
  * Toegankelijk als verticale tabs (pijltje omhoog/omlaag); muis-hover selecteert ook.
  */
@@ -85,10 +85,14 @@ export function MomentsSection() {
                 key={m.id}
                 value={m.id}
                 onMouseEnter={() => setValue(m.id)}
-                className="group flex items-center rounded-full py-0.5 text-left font-display text-[clamp(2.2rem,min(5.2vw,calc(8.2*var(--sv))),4.75rem)] leading-[1.05] text-ink-muted transition-colors duration-300 hover:text-ink"
+                className="group relative flex items-center rounded-full py-0.5 text-left font-display text-[clamp(2.2rem,min(5.2vw,calc(8.2*var(--sv))),4.75rem)] leading-[1.05] text-ink-muted transition-colors duration-300 hover:text-ink"
               >
-                {/* Actief: rozenrood, cursief en een stukje naar voren geschoven */}
-                <span className="origin-left transition-[transform,color] duration-500 group-data-[state=active]:translate-x-4 group-data-[state=active]:scale-[1.04] group-data-[state=active]:text-rose-700 group-data-[state=active]:italic lg:group-data-[state=active]:translate-x-10">
+                {/* Actief: rozenrode bol springt in, de naam wordt rozenrood, cursief en schuift naar voren */}
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 size-[0.22em] origin-center scale-0 rounded-full bg-rose-700 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-data-[state=active]:scale-100"
+                />
+                <span className="origin-left transition-[transform,color] duration-500 group-data-[state=active]:translate-x-[0.5em] group-data-[state=active]:scale-[1.04] group-data-[state=active]:text-rose-700 group-data-[state=active]:italic ">
                   {m.label}
                 </span>
               </TabsPrimitive.Trigger>

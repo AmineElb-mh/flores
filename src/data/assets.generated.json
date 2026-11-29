@@ -68,5 +68,82 @@
       1600
     ],
     "color": "#988878"
+  },
+  "rozen-10": {
+    "path": "/assets/collectie/rozen-10",
+    "width": 894,
+    "height": 1238,
+    "widths": [
+      480,
+      768,
+      894
+    ],
+    "color": "#887878"
+  },
+  "rozen-100": {
+    "path": "/assets/collectie/rozen-100",
+    "width": 894,
+    "height": 1238,
+    "widths": [
+      480,
+      768,
+      894
+    ],
+    "color": "#181818"
+  },
+  "rozen-150": {
+    "path": "/assets/collectie/rozen-150",
+    "width": 894,
+    "height": 1238,
+    "widths": [
+      480,
+      768,
+      894
+    ],
+    "color": "#b82838"
+  },
+  "rozen-20": {
+    "path": "/assets/collectie/rozen-20",
+    "width": 894,
+    "height": 1238,
+    "widths": [
+      480,
+      768,
+      894
+    ],
+    "color": "#a8a8a8"
+  },
+  "rozen-30": {
+    "path": "/assets/collectie/rozen-30",
+    "width": 894,
+    "height": 1238,
+    "widths": [
+      480,
+      768,
+      894
+    ],
+    "color": "#686858"
+  },
+  "rozen-40": {
+    "path": "/assets/collectie/rozen-40",
+    "width": 894,
+    "height": 1238,
+    "widths": [
+      480,
+      768,
+      894
+    ],
+    "color": "#d8d8d8"
+  },
+  "rozen-50": {
+    "path": "/assets/collectie/rozen-50",
+    "width": 894,
+    "height": 1238,
+    "widths": [
+      480,
+      768,
+      894
+    ],
+    "color": "#181818"
   }
 }

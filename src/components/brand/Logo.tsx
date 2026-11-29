@@ -19,11 +19,11 @@ export function Logo({ variant = 'badge', className }: LogoProps) {
   return (
     <span
       className={cn(
-        'inline-flex size-[68px] items-center justify-center rounded-full bg-white text-ink shadow-logo [container-type:inline-size] md:size-[88px]',
+        'inline-flex size-[52px] items-center justify-center rounded-full bg-white text-ink shadow-logo [container-type:inline-size] md:size-[64px]',
         className,
       )}
     >
-      <span className="font-display text-[length:20cqw] leading-none font-bold tracking-normal whitespace-nowrap">FLORES</span>
+      <span className="font-display text-[length:21cqw] leading-none font-bold tracking-normal whitespace-nowrap">FLORES</span>
     </span>
   )
 }

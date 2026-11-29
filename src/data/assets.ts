@@ -57,6 +57,34 @@ const photoMeta: Record<string, Pick<Photo, 'alt' | 'people' | 'credit'>> = {
   'kegelboeket-salon': {
     alt: 'Klein boeket met roze rozen, een gerbera en witte trosrozen in een witte FLORES.-kegel, in een barokke salon',
   },
+  'rozen-10': {
+    alt: 'Boeket van 10 rode rozen met witte gipskruid-trosjes in zwart-grijs verpakkingspapier, met een FLORES.-label',
+    people: 'Persoon half in beeld, zonder gezicht',
+  },
+  'rozen-20': {
+    alt: 'Boeket van 20 rode rozen in wit verpakkingspapier met een witte strik, vastgehouden in een tuin',
+    people: 'Persoon half in beeld, zonder gezicht',
+  },
+  'rozen-30': {
+    alt: 'Rond boeket van 30 paarse en roze rozen met gipskruid en een wit lint met de tekst “Manar, will you complete my deen?”',
+    people: 'Persoon half in beeld · voornaam op het lint',
+  },
+  'rozen-40': {
+    alt: 'Rond boeket van 40 rode rozen met een wit lint met de namen “Serag & Nora” en een ring, op een zuil',
+    people: 'Voornamen van een koppel op het lint',
+  },
+  'rozen-50': {
+    alt: 'Rond boeket van 50 rode rozen in zwart verpakkingspapier met een zwart lint met de naam “Mursal”',
+    people: 'Voornaam op het lint',
+  },
+  'rozen-100': {
+    alt: 'Groot boeket van rode rozen in wit papier met een wit lint met een verjaardagswens, gedragen door een man van achteren',
+    people: 'Man van achteren (hoofd en baard zichtbaar) · voornaam op het lint',
+  },
+  'rozen-150': {
+    alt: 'Enorm rond boeket van 150 rode rozen met een zwart lint met de tekst “Selma, will you complete my deen?”',
+    people: 'Persoon half in beeld, zonder gezicht · voornaam op het lint',
+  },
   'popup-salon': {
     alt: 'De FLORES.-flowerbar op een evenement in een barokke zaal: een witte toonbank met het FLORES.-logo, een parasol met franjes en een rek vol verse rozen',
   },
@@ -120,7 +148,7 @@ export const roles = {
   flowerbar: photo('popup-salon'),
 
   // Collectie: een foto per aantal rozen (aan te leveren), tot dan de SVG-roos.
-  // [TIJDELIJK] 100 gebruikt de foto met namen en datum tot de eigen foto er is.
+  // [LET OP] rozen-100 is op 29-11-2026 aangeleverd als "70 rozen"; de prijslijst heeft geen 70 maar wel 100.
   'collectie-10': bouquetPhoto(10),
   'collectie-20': bouquetPhoto(20),
   'collectie-30': bouquetPhoto(30),

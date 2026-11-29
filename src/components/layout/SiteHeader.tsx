@@ -52,10 +52,9 @@ export function SiteHeader() {
             className={`${navLink} flex items-center gap-2`}
             aria-label={`Winkelwagen, ${count} ${count === 1 ? 'item' : 'items'}`}
           >
-            <ShoppingBag className="size-6 md:hidden" aria-hidden="true" />
-            <span className="hidden md:inline">Wagen ({count})</span>
+            <ShoppingBag className="size-6" aria-hidden="true" />
             {count > 0 && (
-              <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] text-white md:hidden">
+              <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] text-white">
                 {count}
               </span>
             )}
