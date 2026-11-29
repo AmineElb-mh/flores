@@ -1,0 +1,72 @@
+{
+  "aanzoek-deen": {
+    "path": "/assets/social/photos/aanzoek-deen",
+    "width": 1015,
+    "height": 1353,
+    "widths": [
+      480,
+      768,
+      1015
+    ],
+    "color": "#d8c8b8"
+  },
+  "basket-roze-lelies": {
+    "path": "/assets/social/photos/basket-roze-lelies",
+    "width": 3072,
+    "height": 4096,
+    "widths": [
+      480,
+      768,
+      1080,
+      1600
+    ],
+    "color": "#c8b8a8"
+  },
+  "boeket-namen-datum": {
+    "path": "/assets/social/photos/boeket-namen-datum",
+    "width": 3072,
+    "height": 4096,
+    "widths": [
+      480,
+      768,
+      1080,
+      1600
+    ],
+    "color": "#686868"
+  },
+  "bruiloft-henna": {
+    "path": "/assets/social/photos/bruiloft-henna",
+    "width": 2400,
+    "height": 3200,
+    "widths": [
+      480,
+      768,
+      1080,
+      1600
+    ],
+    "color": "#680808"
+  },
+  "kegelboeket-salon": {
+    "path": "/assets/social/photos/kegelboeket-salon",
+    "width": 1080,
+    "height": 1440,
+    "widths": [
+      480,
+      768,
+      1080
+    ],
+    "color": "#381808"
+  },
+  "popup-salon": {
+    "path": "/assets/social/photos/popup-salon",
+    "width": 3072,
+    "height": 4096,
+    "widths": [
+      480,
+      768,
+      1080,
+      1600
+    ],
+    "color": "#988878"
+  }
+}

@@ -1,0 +1,244 @@
+/*
+ * FLORES. — centrale design tokens
+ * Bron: design/FLORES. — Homepage & Boeketconfigurator.html (Claude Design).
+ * Waarden komen letterlijk uit het design. Uitzonderingen zijn gemarkeerd met [AFGELEID].
+ * Tailwind v4: de "Tailwind-config" staat in @theme hieronder (geen tailwind.config.js meer).
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* ---------- Fonts (zelf gehost, SIL OFL, uit de design-export) ---------- */
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/bodoni-moda-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/bodoni-moda-italic-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Jost";
+  font-style: normal;
+  font-weight: 300 500;
+  font-display: swap;
+  src: url("./assets/fonts/jost-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Pinyon Script";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/pinyon-script-latin.woff2") format("woff2");
+}
+
+/* ---------- Merkpalet (ruwe tokens) ---------- */
+:root {
+  --rose-950: #6e0713;
+  --rose-700: #8b0a1a; /* primair: CTA, de punt, nummering */
+  --rose-600: #a8112a;
+  --rose-500: #c8283e;
+  --blush-300: #f6c6d3;
+  --blush-400: #e9a3b5; /* decoratief — niet als tekst op crème (contrast 1,9:1) */
+  --blush-500: #d98aa0;
+  --terracotta: #d9a38f;
+  --cream: #faf7f2; /* paginakleur */
+  --gypsophila: #f2ede6;
+  --white: #ffffff;
+  --ink: #111111;
+  --ink-muted: #555555;
+  --line: #dddddd;
+  --gold: #b08d57; /* [AFGELEID] subtiel goud uit de barokke foto's — alleen haarlijnen/ornament */
+
+  /* ---------- shadcn-thema → FLORES.-tokens ---------- */
+  --background: var(--cream);
+  --foreground: var(--ink);
+  --card: var(--white);
+  --card-foreground: var(--ink);
+  --popover: var(--white);
+  --popover-foreground: var(--ink);
+  --primary: var(--rose-700);
+  --primary-foreground: var(--white);
+  --secondary: var(--gypsophila);
+  --secondary-foreground: var(--ink);
+  --muted: var(--gypsophila);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--blush-300);
+  --accent-foreground: var(--ink);
+  --destructive: #b42318; /* [AFGELEID] foutmeldingen, bewust anders dan merkrood */
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--rose-700);
+  --radius: 1.125rem; /* 18px — paneel in het design */
+}
+
+@theme inline {
+  /* Kleuren */
+  --color-rose-950: var(--rose-950);
+  --color-rose-700: var(--rose-700);
+  --color-rose-600: var(--rose-600);
+  --color-rose-500: var(--rose-500);
+  --color-blush-300: var(--blush-300);
+  --color-blush-400: var(--blush-400);
+  --color-blush-500: var(--blush-500);
+  --color-terracotta: var(--terracotta);
+  --color-cream: var(--cream);
+  --color-gypsophila: var(--gypsophila);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-gold: var(--gold);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Typografie */
+  --font-display: "Bodoni Moda", "Didot", "Bodoni 72", serif;
+  --font-heading: var(--font-display);
+  --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Pinyon Script", cursive;
+
+  /* Typeschaal: desktopwaarden uit het design (1440px), vloeiend omlaag geschaald [AFGELEID voor mobiel] */
+  --text-hero: clamp(7.5rem, 29.9vw, 26.875rem); /* 430px */
+  --text-hero--line-height: 0.8;
+  --text-hero--letter-spacing: -0.04em;
+  --text-display-xl: clamp(2.75rem, 6.67vw, 6rem); /* 96px */
+  --text-display-xl--line-height: 1;
+  --text-display-lg: clamp(2.5rem, 5.83vw, 5.25rem); /* 84px */
+  --text-display-lg--line-height: 1;
+  --text-display-md: clamp(2.375rem, 5vw, 4.5rem); /* 72px */
+  --text-display-md--line-height: 1;
+  --text-numeral: clamp(2.75rem, 4.44vw, 4rem); /* 64px */
+  --text-numeral--line-height: 1;
+  --text-script-lg: clamp(2rem, 3.2vw, 2.875rem); /* 44–46px */
+  --text-script-lg--line-height: 1.15;
+  --text-lead: clamp(1.0625rem, 1.32vw, 1.1875rem); /* 19px */
+  --text-lead--line-height: 1.5;
+  --text-pill: 0.9375rem; /* 15px */
+  --text-nav: 0.875rem; /* 14px */
+  --text-label: 0.8125rem; /* 13px */
+
+  --tracking-pill: 0.04em;
+  --tracking-nav: 0.06em;
+  --tracking-label: 0.1em;
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-panel: 18px;
+  --radius-card: 28px;
+  --radius-section: 40px;
+  --radius-arch: 260px 260px 40px 40px;
+
+  /* Schaduwen */
+  --shadow-logo: 0 4px 18px rgba(0, 0, 0, 0.08);
+  --shadow-panel: 0 6px 24px rgba(0, 0, 0, 0.06);
+  --shadow-float: 0 10px 40px rgba(0, 0, 0, 0.08);
+  --shadow-rose: 0 10px 24px rgba(80, 0, 10, 0.35);
+
+  /* Breakpoint voor het designcanvas */
+  --container-page: 1440px;
+}
+
+/* Paginapadding: 56px op 1440px, 20px op mobiel */
+@utility px-page {
+  padding-inline: clamp(1.25rem, 3.89vw, 3.5rem);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  a {
+    color: inherit;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* Eén duidelijke focusstijl voor de hele site */
+  :focus-visible {
+    outline: 2px solid var(--rose-700);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto !important;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------- Merkelementen uit het design (CSS-rozen & gipskruid) ---------- */
+@layer components {
+  .rose {
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 38% 34%,
+      var(--rose-500) 0 12%,
+      var(--rose-600) 13% 34%,
+      var(--rose-700) 35% 52%,
+      var(--rose-950) 53% 70%,
+      var(--rose-700) 71%
+    );
+    box-shadow: var(--shadow-rose);
+  }
+  .rose-pink {
+    background: radial-gradient(
+      circle at 38% 34%,
+      var(--blush-300) 0 12%,
+      var(--blush-400) 13% 40%,
+      var(--blush-500) 41% 60%,
+      var(--blush-400) 61%
+    );
+  }
+  .gypsophila {
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, #fff 0 25%, transparent 26%) 0 0 / 9px 9px,
+      var(--gypsophila);
+    opacity: 0.95;
+  }
+}
+
+/* Eén consistente icon-stijl: alle lucide-iconen op stroke-width 1.5 */
+svg.lucide {
+  stroke-width: 1.5;
+}
