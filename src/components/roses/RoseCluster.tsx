@@ -3,18 +3,15 @@ import { cn } from '@/lib/utils'
 import { roseSize, visualRoseCount } from './roseMath'
 import { GYPSOPHILA_ID, ROSE_VIEWBOX, roseSymbolId, type RoseTone } from './roseGeometry'
 
-export type RoseColor = RoseTone | 'mix'
-
 /**
  * Een <use> naar een <symbol> begint standaard op (0,0) van de buitenste SVG.
  * Onze viewBox begint op -56, dus expliciet over de volle viewBox leggen.
  */
 const USE_BOX = { x: -56, y: -56, width: 112, height: 112 } as const
 
-/** Mix: rood met roze en wit, vast patroon zodat het boeket niet flikkert tussen renders. */
-function toneFor(color: RoseColor, i: number): RoseTone {
-  if (color !== 'mix') return color
-  return (['rood', 'roze', 'rood', 'wit', 'roze'] as const)[i % 5]
+/** Twee kleuren: vast, gelijkmatig patroon zodat het boeket niet flikkert tussen renders. */
+function toneFor(colors: readonly RoseTone[], i: number): RoseTone {
+  return colors[i % colors.length] ?? 'rood'
 }
 
 /** Eén roos (SVG, bovenaanzicht). `rotate` geeft variatie tussen rozen. */
@@ -57,7 +54,8 @@ export function Gypsophila({ className, style }: { className?: string; style?: C
 interface RoseClusterProps {
   /** Aantal rozen in het boeket. */
   count: number
-  color?: RoseColor
+  /** 1 of 2 kleuren. */
+  colors?: readonly RoseTone[]
   /** Gipskruid-rand achter de rozen. */
   gypsophila?: boolean
   className?: string
@@ -68,7 +66,7 @@ interface RoseClusterProps {
  * Boeket van SVG-rozen in een zonnebloemspiraal (gulden hoek).
  * Vult een vierkant kader en schaalt mee met de breedte.
  */
-export function RoseCluster({ count, color = 'rood', gypsophila = false, className, style }: RoseClusterProps) {
+export function RoseCluster({ count, colors = ['rood'], gypsophila = false, className, style }: RoseClusterProps) {
   const n = visualRoseCount(count)
   const golden = 137.508 * (Math.PI / 180)
   const size = roseSize(n) * 1.12 // compenseert de schaduwmarge in de viewBox
@@ -78,7 +76,7 @@ export function RoseCluster({ count, color = 'rood', gypsophila = false, classNa
     const r = spread * Math.sqrt(i + 0.5)
     const a = i * golden
     const s = size * (1 - (i / n) * 0.12)
-    return { x: 50 + r * Math.cos(a), y: 50 + r * Math.sin(a), s, tone: toneFor(color, i), rot: (i * 83) % 360 }
+    return { x: 50 + r * Math.cos(a), y: 50 + r * Math.sin(a), s, tone: toneFor(colors, i), rot: (i * 83) % 360 }
   })
 
   return (

@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { Dot } from '@/components/brand/Dot'
 import { InstagramIcon, TikTokIcon } from '@/components/brand/SocialIcons'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { mainNav } from '@/config/navigation'
+import { mainNav, secondaryNav } from '@/config/navigation'
 import { site, whatsappUrl } from '@/config/site'
 
 export function MobileNav() {
@@ -24,7 +24,7 @@ export function MobileNav() {
           <SheetDescription className="sr-only">Navigatie en sociale kanalen van FLORES.</SheetDescription>
 
           <ul className="flex flex-col gap-5">
-            {mainNav.map((item, i) => (
+            {[...mainNav, ...secondaryNav].map((item, i) => (
               <li key={item.to}>
                 <Link
                   to={item.to}

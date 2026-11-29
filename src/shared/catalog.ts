@@ -22,13 +22,20 @@ export const ROSE_COUNTS = ROSE_TIERS.map((t) => t.count) as [RoseCount, ...Rose
 
 export const roseTier = (count: RoseCount) => ROSE_TIERS.find((t) => t.count === count)!
 
+/**
+ * Rozenkleuren. Een boeket heeft 1 of 2 kleuren (wens klant, 29-11-2026).
+ * Nieuwe kleur? Eén regel hier + een tint in roseGeometry.ts.
+ */
 export const COLORS = {
   rood: { label: 'Rood' },
   roze: { label: 'Roze' },
   wit: { label: 'Wit' },
-  mix: { label: 'Mix' },
 } as const
 export type ColorId = keyof typeof COLORS
+export const MAX_COLORS = 2
+
+/** Letter in rozen kan vanaf 50 rozen (bevestigd door klant). */
+export const LETTER_MIN_ROSES = 50
 
 /** Afwerkingen uit het design. "Met parels" = doorschijnende folie met parels (brief). */
 export const FINISHES = {

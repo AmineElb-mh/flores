@@ -49,7 +49,7 @@ const photoMeta: Record<PhotoId, Pick<Photo, 'alt' | 'people' | 'credit'>> = {
     alt: 'Klein boeket met roze rozen, een gerbera en witte trosrozen in een witte FLORES.-kegel, in een barokke salon',
   },
   'popup-salon': {
-    alt: 'De FLORES.-pop-upstand in een barokke salon: een witte toonbank, een parasol met franjes en een rek vol emmers met verse rozen',
+    alt: 'De FLORES.-flowerbar op een evenement in een barokke zaal: een witte toonbank met het FLORES.-logo, een parasol met franjes en een rek vol verse rozen',
   },
 }
 
@@ -92,7 +92,7 @@ const placeholder = (label: string, tone: Extract<Media, { kind: 'placeholder' }
 
 export const roles = {
   hero: photo('aanzoek-deen'),
-  'over-de-winkel': photo('popup-salon'),
+  flowerbar: photo('popup-salon'),
 
   // Collectie per aantal rozen — het design gebruikt hier CSS-rozen.
   'collectie-10': roses(10),

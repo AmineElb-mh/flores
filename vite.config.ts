@@ -9,6 +9,8 @@ export default defineConfig({
   build: {
     // Gehashte bundels apart van /assets (media uit public/), zodat ze immutable gecachet kunnen worden
     assetsDir: '_app',
+    // De 3D-chunk (three.js, ±250 KB gzip) laadt apart en alleen in de configurator.
+    chunkSizeWarningLimit: 1000,
   },
   test: {
     include: ['src/**/*.test.ts', 'api/**/*.test.ts'],

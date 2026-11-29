@@ -15,7 +15,7 @@ import { DELIVERY, PERSONALISATION_PRICES, ROSE_TIERS, roseTier, type RoseCount 
  */
 export function RoseCounter({ className }: { className?: string }) {
   const count = useBouquetStore((s) => s.bouquet.count)
-  const color = useBouquetStore((s) => s.bouquet.color)
+  const colors = useBouquetStore((s) => s.bouquet.colors)
   const setCount = useBouquetStore((s) => s.setCount)
   const price = roseTier(count).price
 
@@ -28,7 +28,7 @@ export function RoseCounter({ className }: { className?: string }) {
           <RoseCluster
             key={count}
             count={count}
-            color={color}
+            colors={colors}
             gypsophila
             className="animate-in fade-in-0 zoom-in-90 duration-500 motion-reduce:animate-none"
           />

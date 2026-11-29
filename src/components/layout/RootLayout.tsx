@@ -1,6 +1,7 @@
 import { Suspense, useEffect } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { RoseSprite } from '@/components/roses/RoseSprite'
+import { Toaster } from '@/components/ui/sonner'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
@@ -39,6 +40,7 @@ export function RootLayout() {
         </Suspense>
       </main>
       <SiteFooter />
+      <Toaster position="top-center" />
       <ScrollRestoration getKey={(loc) => loc.pathname} />
     </div>
   )

@@ -1,7 +1,6 @@
-/**
- * Tijdelijke stub — in fase 6 vervangen door de Zustand-winkelwagen.
- * Header en mobiel menu lezen het aantal al via deze hook.
- */
+import { useCartStore } from '@/stores/cartStore'
+
+/** Aantal boeketten in de winkelwagen (header, mobiel menu). */
 export function useCartCount(): number {
-  return 0
+  return useCartStore((s) => s.items.length)
 }

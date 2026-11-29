@@ -1,9 +1,14 @@
 /**
  * Getypeerd boeket-model + Zod-validatie. Eén bron voor configurator (client) en API (server).
- * Leveringsdetails (datum, tijdslot, adres, zones) volgen in fase 4/6.
+ *
+ * - `draftBouquetSchema`: wat de configurator bewaart (levering mag nog onvolledig zijn)
+ * - `pricingInputSchema`: alles wat de prijs bepaalt
+ * - `bouquetSchema`: volledig ingevuld boeket (winkelwagen, checkout, server)
+ * Tijdsgebonden regels (datum, tijdslot) staan in delivery.ts → checkTiming(…, now).
  */
 import { z } from 'zod'
-import { COLORS, DELIVERY, EXTRAS, FINISHES, keysOf, ROSE_COUNTS, type ExtraId } from './catalog'
+import { COLORS, DELIVERY, EXTRAS, FINISHES, keysOf, LETTER_MIN_ROSES, MAX_COLORS, ROSE_COUNTS, type ExtraId } from './catalog'
+import { isDeliverablePostcode, isValidISODate, SLOT_IDS, SLOTS } from './delivery'
 
 /** Tekst die op een lint of in script gedrukt kan worden: letters, cijfers, spaties, gangbare leestekens, ♥. */
 const PRINTABLE = /^[\p{L}\p{N} .,!?'’"&+\-:()/♥❤]*$/u
@@ -19,7 +24,7 @@ const optionalText = (max: number, label: string) =>
     .optional()
 
 export const personalisationSchema = z.object({
-  /** Eén hoofdletter, gevormd met rozen. */
+  /** Eén hoofdletter, gevormd met rozen in de tweede kleur. */
   letter: z
     .string()
     .trim()
@@ -35,13 +40,8 @@ export const personalisationSchema = z.object({
   ribbon: optionalText(40, 'De linttekst'),
 })
 
-export const extraLineSchema = z.object({
-  id: z.enum(keysOf(EXTRAS)),
-  qty: z.int().min(1),
-})
-
 export const extrasSchema = z
-  .array(extraLineSchema)
+  .array(z.object({ id: z.enum(keysOf(EXTRAS)), qty: z.int().min(1) }))
   .max(Object.keys(EXTRAS).length)
   .superRefine((lines, ctx) => {
     const seen = new Set<ExtraId>()
@@ -54,26 +54,98 @@ export const extrasSchema = z
     }
   })
 
-export const bouquetSchema = z.object({
+export const colorsSchema = z
+  .array(z.enum(keysOf(COLORS)))
+  .min(1, { error: 'Kies minstens één kleur.' })
+  .max(MAX_COLORS, { error: `Kies maximaal ${MAX_COLORS} kleuren.` })
+  .refine((c) => new Set(c).size === c.length, { error: 'Kies twee verschillende kleuren.' })
+
+const coreShape = {
   count: z.literal(ROSE_COUNTS, { error: 'Kies een aantal rozen.' }),
-  color: z.enum(keysOf(COLORS)),
+  colors: colorsSchema,
   finish: z.enum(keysOf(FINISHES)),
   personalisation: personalisationSchema,
   extras: extrasSchema,
-  delivery: z.object({
-    method: z.enum(keysOf(DELIVERY)),
-  }),
+}
+
+type CoreLike = { count: number; colors: string[]; personalisation: { letter?: string } }
+
+/** Regels tussen velden: letter vanaf 50 rozen en in een tweede kleur. */
+function coreRules(b: CoreLike, ctx: z.RefinementCtx) {
+  if (b.personalisation.letter) {
+    if (b.count < LETTER_MIN_ROSES)
+      ctx.addIssue({ code: 'custom', path: ['personalisation', 'letter'], message: `Een letter in rozen kan vanaf ${LETTER_MIN_ROSES} rozen.` })
+    if (b.colors.length < 2)
+      ctx.addIssue({ code: 'custom', path: ['colors'], message: 'Kies een tweede kleur voor de letter.' })
+  }
+}
+
+/* ------------------------------------------------------------------ levering */
+
+const isoDate = z.string().refine(isValidISODate, { error: 'Ongeldige datum.' })
+
+export const addressSchema = z.object({
+  recipientName: z.string().trim().min(2, { error: 'Vul de naam van de ontvanger in.' }).max(80),
+  street: z
+    .string()
+    .trim()
+    .min(3, { error: 'Vul straat en huisnummer in.' })
+    .max(120)
+    .regex(/\d/, { error: 'Vergeet het huisnummer niet.' }),
+  postalCode: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/, { error: 'Een Belgische postcode heeft 4 cijfers.' })
+    .refine(isDeliverablePostcode, { error: 'We bezorgen (nog) niet in deze postcode. Kies afhalen of stuur ons een berichtje.' }),
+  city: z.string().trim().min(2, { error: 'Vul de gemeente in.' }).max(60),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^(\+?[\d\s/.-]{8,20})?$/, { error: 'Ongeldig telefoonnummer.' })
+    .optional(),
+  note: z.string().trim().max(200, { error: 'Maximaal 200 tekens.' }).optional(),
+})
+export type Address = z.output<typeof addressSchema>
+
+export const EMPTY_ADDRESS = { recipientName: '', street: '', postalCode: '', city: '', phone: '', note: '' }
+
+const slotFor = (method: keyof typeof SLOTS) =>
+  z.enum(SLOTS[method].map((s) => s.id) as [string, ...string[]], { error: 'Kies een tijdslot.' })
+
+export const deliverySchema = z.discriminatedUnion('method', [
+  z.object({ method: z.literal('bezorgen'), date: isoDate, slot: slotFor('bezorgen'), address: addressSchema }),
+  z.object({ method: z.literal('afhalen'), date: isoDate, slot: slotFor('afhalen') }),
+])
+
+/** Levering zoals de configurator ze bewaart: alles optioneel, adres als losse strings. */
+export const deliveryDraftSchema = z.object({
+  method: z.enum(keysOf(DELIVERY)),
+  date: isoDate.optional(),
+  slot: z.enum(SLOT_IDS).optional(),
+  address: z.record(z.string(), z.string().max(200)).optional(),
 })
 
-export type BouquetInput = z.input<typeof bouquetSchema>
-export type Bouquet = z.output<typeof bouquetSchema>
+/* ------------------------------------------------------------------ schema's */
 
-/** Startwaarden (design: 30 rozen, rood, gipskruid-rand). */
-export const DEFAULT_BOUQUET: Bouquet = {
+export const pricingInputSchema = z
+  .object({ ...coreShape, delivery: z.object({ method: z.enum(keysOf(DELIVERY)) }) })
+  .superRefine(coreRules)
+
+export const draftBouquetSchema = z.object({ ...coreShape, delivery: deliveryDraftSchema }).superRefine(coreRules)
+
+export const bouquetSchema = z.object({ ...coreShape, delivery: deliverySchema }).superRefine(coreRules)
+
+export type PricingInput = z.output<typeof pricingInputSchema>
+export type DraftBouquet = z.output<typeof draftBouquetSchema>
+export type Bouquet = z.output<typeof bouquetSchema>
+export type BouquetInput = z.input<typeof bouquetSchema>
+
+/** Startwaarden (design: 30 rozen, rood, gipskruid-rand, bezorgen). */
+export const DEFAULT_BOUQUET: DraftBouquet = {
   count: 30,
-  color: 'rood',
+  colors: ['rood'],
   finish: 'gipskruid',
   personalisation: {},
   extras: [],
-  delivery: { method: 'bezorgen' },
+  delivery: { method: 'bezorgen', address: { ...EMPTY_ADDRESS } },
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Canvas, Placed, type Box } from '@/components/canvas/Canvas'
 import { MediaFrame } from '@/components/media/MediaFrame'
 import { RoseCluster } from '@/components/roses/RoseCluster'
+import type { RoseTone } from '@/components/roses/roseGeometry'
 import { whatsappUrl } from '@/config/site'
 import { roles, type Role } from '@/data/assets'
 import { formatEuro } from '@/lib/format'
@@ -15,18 +16,18 @@ import { SectionHeading } from './SectionHeading'
  * Posities per aantal (designpixels). Zelfde idee als het design (vrij zwevende clusters,
  * nummer + "vanaf €"), uitgebreid van 4 naar alle 7 aantallen uit de prijslijst.
  */
-const layout: Record<RoseCount, { m: Box; d: Box; color?: 'rood' | 'roze' }> = {
+const layout: Record<RoseCount, { m: Box; d: Box; colors?: RoseTone[] }> = {
   10: { m: [20, 0, 140], d: [40, 110, 170] },
-  20: { m: [205, 50, 165], d: [300, 20, 220], color: 'roze' },
+  20: { m: [205, 50, 165], d: [300, 20, 220], colors: ['roze'] },
   30: { m: [20, 280, 185], d: [600, 150, 250] },
   40: { m: [215, 360, 160], d: [930, 40, 250] },
-  50: { m: [30, 600, 165], d: [1200, 230, 200], color: 'roze' },
+  50: { m: [30, 600, 165], d: [1200, 230, 200], colors: ['roze'] },
   100: { m: [205, 640, 165], d: [130, 520, 330] },
   150: { m: [20, 960, 240], d: [640, 560, 400] },
 }
 
 function Tier({ count, price }: { count: RoseCount; price: number }) {
-  const { m, d, color } = layout[count]
+  const { m, d, colors } = layout[count]
   const setCount = useBouquetStore((s) => s.setCount)
   const media = roles[`collectie-${count}` as Role]
   const isPhoto = !Array.isArray(media) && media.kind === 'photo'
@@ -49,7 +50,7 @@ function Tier({ count, price }: { count: RoseCount; price: number }) {
         ) : (
           <RoseCluster
             count={count}
-            color={color}
+            colors={colors}
             gypsophila={count >= 40}
             className="transition-transform duration-500 group-hover:scale-[1.03]"
           />

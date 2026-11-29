@@ -1,4 +1,4 @@
-import { AboutSection } from '@/components/home/AboutSection'
+import { FlowerbarSection } from '@/components/home/FlowerbarSection'
 import { CollectionSection } from '@/components/home/CollectionSection'
 import { Hero } from '@/components/home/Hero'
 import { MomentsSection } from '@/components/home/MomentsSection'
@@ -13,7 +13,7 @@ export default function HomePage() {
       <CollectionSection />
       <MomentsSection />
       <SocialSection />
-      <AboutSection />
+      <FlowerbarSection />
     </>
   )
 }

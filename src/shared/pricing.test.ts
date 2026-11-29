@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_BOUQUET, type Bouquet } from './bouquet'
+import { DEFAULT_BOUQUET } from './bouquet'
 import { DELIVERY, EXTRAS, ROSE_TIERS } from './catalog'
 import { priceBouquet, quoteFromInput } from './pricing'
 
-const pickup: Bouquet = { ...DEFAULT_BOUQUET, delivery: { method: 'afhalen' } }
+const pickup = { ...DEFAULT_BOUQUET, delivery: { method: 'afhalen' as const } }
 
 describe('priceBouquet', () => {
   it.each(ROSE_TIERS)('$count rozen kost € $price cent volgens de prijslijst (afhalen)', ({ count, price }) => {
@@ -45,7 +45,7 @@ describe('priceBouquet', () => {
     const q = priceBouquet({
       ...DEFAULT_BOUQUET,
       count: 150,
-      color: 'mix',
+      colors: ['rood', 'wit'],
       finish: 'basket',
       personalisation: { letter: 'A', names: 'A & B', ribbon: 'Ja!' },
       extras: [{ id: 'chocolade-mand-large', qty: 1 }, { id: 'macarons-10', qty: 2 }],
@@ -53,6 +53,10 @@ describe('priceBouquet', () => {
     expect(q.total).toBe(q.lines.reduce((s, l) => s + l.amount, 0))
     expect(Number.isInteger(q.total)).toBe(true)
     expect(q.total).toBe(24000 + 0 + 500 + 12000 + 5000 + 1000)
+  })
+
+  it('noemt beide kleuren in de rozenregel', () => {
+    expect(priceBouquet({ ...pickup, colors: ['rood', 'wit'] }).lines[0].label).toBe('30 rozen, rood & wit')
   })
 
   it('toont regels zoals in het design', () => {
@@ -63,13 +67,17 @@ describe('priceBouquet', () => {
 
 describe('quoteFromInput (servergebruik)', () => {
   it('negeert een meegestuurde prijs van de client', () => {
-    const r = quoteFromInput({ ...DEFAULT_BOUQUET, total: 1, price: 1 })
+    const r = quoteFromInput({ ...DEFAULT_BOUQUET, total: 1, price: 1, lines: [{ amount: 1 }] })
     expect(r.ok && r.quote.total).toBe(6000)
   })
 
   it('weigert een aantal dat niet op de prijslijst staat', () => {
     expect(quoteFromInput({ ...DEFAULT_BOUQUET, count: 70 }).ok).toBe(false)
     expect(quoteFromInput({ ...DEFAULT_BOUQUET, count: '30' }).ok).toBe(false)
+  })
+
+  it('weigert meer dan twee kleuren', () => {
+    expect(quoteFromInput({ ...DEFAULT_BOUQUET, colors: ['rood', 'roze', 'wit'] }).ok).toBe(false)
   })
 
   it('weigert onbekende of te veel extra’s', () => {

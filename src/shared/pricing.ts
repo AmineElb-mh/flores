@@ -3,7 +3,7 @@
  * Client: alleen om te tonen. Server (fase 6): rekent bij elke bestelling opnieuw
  * op basis van gevalideerde invoer; een prijs van de client wordt nooit vertrouwd.
  */
-import { bouquetSchema, type Bouquet, type BouquetInput } from './bouquet'
+import { pricingInputSchema, type PricingInput } from './bouquet'
 import { COLORS, DELIVERY, EXTRAS, FINISHES, PERSONALISATION_PRICES, roseTier } from './catalog'
 
 export interface QuoteLine {
@@ -21,10 +21,18 @@ export interface Quote {
   currency: 'EUR'
 }
 
+/** Minimaal wat de prijs bepaalt; zowel een concept- als een volledig boeket voldoet. */
+type Pricable = Pick<PricingInput, 'count' | 'colors' | 'finish' | 'personalisation' | 'extras'> & {
+  delivery: Pick<PricingInput['delivery'], 'method'>
+}
+
+export const colorLabel = (colors: PricingInput['colors']) =>
+  colors.map((c) => COLORS[c].label.toLowerCase()).join(' & ')
+
 /** Berekent de prijs van een al gevalideerd boeket. */
-export function priceBouquet(b: Bouquet): Quote {
+export function priceBouquet(b: Pricable): Quote {
   const lines: QuoteLine[] = [
-    { id: 'rozen', label: `${b.count} rozen, ${COLORS[b.color].label.toLowerCase()}`, amount: roseTier(b.count).price },
+    { id: 'rozen', label: `${b.count} rozen, ${colorLabel(b.colors)}`, amount: roseTier(b.count).price },
     { id: `afwerking:${b.finish}`, label: FINISHES[b.finish].label, amount: FINISHES[b.finish].price },
   ]
 
@@ -46,9 +54,8 @@ export function priceBouquet(b: Bouquet): Quote {
 
 /** Valideert ruwe invoer (bv. request body) en berekent de prijs. */
 export function quoteFromInput(input: unknown) {
-  const parsed = bouquetSchema.safeParse(input)
+  const parsed = pricingInputSchema.safeParse(input)
   if (!parsed.success) return { ok: false as const, error: parsed.error }
   return { ok: true as const, bouquet: parsed.data, quote: priceBouquet(parsed.data) }
 }
 
-export type { Bouquet, BouquetInput }
