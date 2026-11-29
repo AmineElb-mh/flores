@@ -21,12 +21,15 @@ export function PillRadio<T extends string>({
   onChange,
   options,
   className,
+  itemClassName,
 }: {
   label: string
   value: T | undefined
   onChange: (v: T) => void
   options: PillOption<T>[]
   className?: string
+  /** Extra klassen per pill (bv. om pillen gelijk over de breedte te verdelen). */
+  itemClassName?: (index: number) => string
 }) {
   return (
     <RadioGroup.Root
@@ -35,13 +38,13 @@ export function PillRadio<T extends string>({
       onValueChange={(v) => onChange(v as T)}
       className={cn('flex flex-wrap gap-2.5', className)}
     >
-      {options.map((o) => (
+      {options.map((o, i) => (
         <RadioGroup.Item
           key={o.value}
           value={o.value}
           disabled={o.disabled}
           aria-label={o.ariaLabel}
-          className={cn(pill, 'data-[state=checked]:border-rose-700 data-[state=checked]:bg-rose-700 data-[state=checked]:text-white')}
+          className={cn(pill, 'data-[state=checked]:border-rose-700 data-[state=checked]:bg-rose-700 data-[state=checked]:text-white', itemClassName?.(i))}
         >
           {o.label}
         </RadioGroup.Item>

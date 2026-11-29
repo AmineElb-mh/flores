@@ -11,9 +11,9 @@ import { SectionHeading } from './SectionHeading'
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
 const videoFrames = [
-  { media: roles['social-video-1'], className: 'lg:translate-y-[3dvh]' },
-  { media: roles['social-video-2'], className: 'lg:-translate-y-[4dvh]' }, // middelste kader hoger (design)
-  { media: roles['social-video-3'], className: 'lg:translate-y-[3dvh]' },
+  { media: roles['social-video-1'], className: 'lg:translate-y-[calc(3*var(--sv))]' },
+  { media: roles['social-video-2'], className: 'lg:-translate-y-[calc(4*var(--sv))]' }, // middelste kader hoger (design)
+  { media: roles['social-video-3'], className: 'lg:translate-y-[calc(3*var(--sv))]' },
 ]
 
 const follow = buttonVariants({ variant: 'outline', className: 'px-5 py-3 lg:px-[30px] lg:py-4' })
@@ -27,7 +27,7 @@ export function SocialSection() {
     <section
       id="volg-ons"
       aria-labelledby="social-title"
-      className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start snap-always flex-col justify-center gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-14"
+      className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start snap-always flex-col justify-center gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-14"
     >
       <div className="lg:max-w-[480px]">
         <SectionHeading id="social-title" size="md">
@@ -57,7 +57,7 @@ export function SocialSection() {
             key={i}
             {...reveal(0.15 + i * 0.12, 60, 0.2)}
             className={cn(
-              'w-[calc(min(40dvh,360px)*9/16)] shrink-0 snap-center lg:w-[calc(min(54dvh,500px)*9/16)] lg:snap-align-none',
+              'w-[calc(min(calc(40*var(--sv)),360px)*9/16)] shrink-0 snap-center lg:w-[calc(min(calc(54*var(--sv)),500px)*9/16)] lg:snap-align-none',
               v.className,
             )}
           >

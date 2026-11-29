@@ -12,7 +12,7 @@ const SECTIONS = [
 ] as const
 
 /**
- * Sectie-navigatie: puntjes aan de rand, volgt de scroll (IntersectionObserver) en scrollt bij een klik.
+ * Sectie-navigatie (alleen desktop): puntjes aan de rand, volgt de scroll (IntersectionObserver) en scrollt bij een klik.
  * Verdwijnt boven de footer. De actieve stip schuift mee (layoutId).
  */
 export function SectionDots() {
@@ -52,7 +52,7 @@ export function SectionDots() {
   return (
     <nav
       aria-label="Secties"
-      className={`fixed top-1/2 right-1 z-30 -translate-y-1/2 transition-opacity duration-300 lg:right-4 ${hidden ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+      className={`fixed top-1/2 right-1 z-30 hidden -translate-y-1/2 transition-opacity duration-300 lg:right-4 lg:block ${hidden ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
     >
       <ul className="flex flex-col rounded-full bg-cream/75 py-1 shadow-logo backdrop-blur">
         {SECTIONS.map((s) => (

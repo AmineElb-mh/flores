@@ -118,7 +118,7 @@ export default function ConfiguratorPage() {
           <Dot />
         </h1>
 
-        <div className="grid min-h-0 flex-1 grid-rows-[28dvh_minmax(0,1fr)] gap-2 lg:mt-3 lg:grid-cols-[1.35fr_1fr] lg:grid-rows-1 lg:gap-10">
+        <div className="grid min-h-0 flex-1 grid-rows-[calc(28*var(--sv))_minmax(0,1fr)] gap-2 lg:mt-3 lg:grid-cols-[1.35fr_1fr] lg:grid-rows-1 lg:gap-10">
           {/* Preview — mobiel bovenaan, desktop rechts */}
           <aside className="flex min-h-0 min-w-0 flex-col lg:order-2" aria-label="Voorbeeld van je boeket">
             <div className="relative min-h-0 flex-1">

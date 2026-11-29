@@ -58,7 +58,7 @@ export function RoseCounter({ className, progress }: { className?: string; progr
 
   return (
     <div className={cn('grid items-center gap-5 lg:grid-cols-12 lg:gap-0', className)}>
-      <div className="relative mx-auto w-[calc(33dvh*4/5)] lg:col-span-5 lg:w-[calc(min(74dvh,680px)*4/5)]">
+      <div className="relative mx-auto w-[calc(calc(30*var(--sv))*4/5)] lg:col-span-5 lg:w-[calc(min(calc(74*var(--sv)),680px)*4/5)]">
         <div className="aspect-[4/5] rounded-arch bg-blush-400/35" />
         {photo ? (
           <ArchPhoto photo={photo} progress={p} />
@@ -95,14 +95,14 @@ export function RoseCounter({ className, progress }: { className?: string; progr
           onValueChange={(v) => setCount(Number(v) as RoseCount)}
           aria-label="Aantal rozen"
           orientation="horizontal"
-          className="mt-5 flex flex-wrap gap-2 lg:mt-8 lg:gap-2.5"
+          className="mt-5 grid grid-cols-12 gap-2 lg:mt-8 lg:flex lg:flex-wrap lg:gap-2.5"
         >
-          {ROSE_TIERS.map((t) => (
+          {ROSE_TIERS.map((t, i) => (
             <RadioGroup.Item
               key={t.count}
               value={String(t.count)}
               aria-label={`${t.count} rozen, ${formatEuro(t.price)}`}
-              className="min-w-14 rounded-full border border-ink px-4 py-3 text-pill font-medium tracking-pill transition-[color,background-color,border-color,transform] duration-200 hover:bg-ink hover:text-cream active:scale-[0.96] data-[state=checked]:border-rose-700 data-[state=checked]:bg-rose-700 data-[state=checked]:text-white data-[state=checked]:hover:bg-rose-950 lg:min-w-[4.25rem] lg:px-5 lg:py-3.5"
+              className={`${i < 4 ? 'col-span-3' : 'col-span-4'} rounded-full border border-ink px-1 py-3 text-pill font-medium tracking-pill transition-[color,background-color,border-color,transform] duration-200 hover:bg-ink hover:text-cream active:scale-[0.96] data-[state=checked]:border-rose-700 data-[state=checked]:bg-rose-700 data-[state=checked]:text-white data-[state=checked]:hover:bg-rose-950 lg:min-w-[4.25rem] lg:px-5 lg:py-3.5`}
             >
               {t.count}
             </RadioGroup.Item>

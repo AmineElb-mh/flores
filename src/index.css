@@ -253,10 +253,12 @@ svg.lucide {
 
 /*
  * Eén scherm per sectie (dvh = dynamische viewporthoogte: klopt ook met de mobiele adresbalk).
- * --header-h: vaste headerhoogte, zodat hero + header samen exact 100dvh zijn.
+ * --header-h: vaste (sticky) headerhoogte; header + sectie samen zijn exact 100dvh.
  */
 :root {
   --header-h: 4.5rem;
+  /* 1 "sv" = 1% van het scherm onder de vaste header. Secties zijn 100sv hoog; maten in sv schalen mee. */
+  --sv: calc((100dvh - var(--header-h)) / 100);
 }
 @media (width >= 64rem) {
   :root {

@@ -11,6 +11,9 @@ export function CountStep() {
     <>
       <PillRadio
         label="Aantal rozen"
+        // Mobiel 4 + 3, gelijk verdeeld over de breedte; vanaf sm weer in één rij
+        className="grid grid-cols-12 sm:flex sm:flex-wrap"
+        itemClassName={(i) => `${i < 4 ? 'col-span-3' : 'col-span-4'} justify-center px-1 sm:px-5 lg:px-[30px]`}
         value={String(count)}
         onChange={(v) => setCount(Number(v) as RoseCount)}
         options={ROSE_TIERS.map((t) => ({

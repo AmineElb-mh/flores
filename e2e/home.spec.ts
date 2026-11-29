@@ -22,12 +22,12 @@ const scrollFreely = (page: Page, sectionSel: string, vhFraction: number) =>
     [sectionSel, vhFraction] as const,
   )
 
-test('scroll-snap staat aan: header en elke sectie snappen op hun bovenkant', async ({ page }) => {
+test('scroll-snap staat aan: hero en elke sectie snappen onder de vaste header', async ({ page }) => {
   await openHome(page)
   await expect(page.locator('html')).toHaveClass(/snap-page/)
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe('y mandatory')
-  expect(await page.locator('header').evaluate((e) => getComputedStyle(e).scrollSnapAlign)).toBe('start')
-  for (const sel of SECTIONS) {
+  expect(await page.locator('#top').evaluate((e) => getComputedStyle(e).scrollSnapAlign)).toBe('start')
+  for (const sel of ['#top', ...SECTIONS]) {
     const css = await page.locator(sel).evaluate((e) => ({ a: getComputedStyle(e).scrollSnapAlign, s: getComputedStyle(e).scrollSnapStop }))
     expect(css, sel).toEqual({ a: 'start', s: 'always' })
   }
@@ -41,19 +41,62 @@ test('snap hoort alleen bij de homepage', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveClass(/snap-page/)
 })
 
-test('sectie-navigatie scrollt naar de sectie en volgt de scroll', async ({ page }) => {
+test('de header blijft altijd zichtbaar, ook diep in de pagina', async ({ page }) => {
+  await openHome(page)
+  await page.locator('#flowerbar').scrollIntoViewIfNeeded()
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+  const header = page.locator('header')
+  await expect(header).toBeInViewport({ ratio: 1 })
+  expect(Math.round(await header.evaluate((e) => e.getBoundingClientRect().top))).toBe(0)
+  await expect(page.getByRole('link', { name: /Winkelwagen/ })).toBeInViewport()
+})
+
+test('de header blijft ook op de configurator zichtbaar', async ({ page }) => {
+  await page.goto('/configurator')
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+  expect(Math.round(await page.locator('header').evaluate((e) => e.getBoundingClientRect().top))).toBe(0)
+})
+
+test('een sectie snapt precies onder de header (geen inhoud erachter)', async ({ page }) => {
+  await openHome(page)
+  await page.locator('#momenten').scrollIntoViewIfNeeded()
+  const headerH = Math.round(await page.locator('header').evaluate((e) => e.getBoundingClientRect().height))
+  await expect
+    .poll(() => page.locator('#momenten').evaluate((e) => Math.round(e.getBoundingClientRect().top)), { timeout: 5000 })
+    .toBe(headerH)
+})
+
+test('sectie-navigatie (alleen desktop) scrollt naar de sectie en volgt de scroll', async ({ page, isMobile }) => {
   await openHome(page)
   const nav = page.getByRole('navigation', { name: 'Secties' })
+  if (isMobile) {
+    await expect(nav).toBeHidden()
+    return
+  }
   await expect(nav.getByRole('button', { name: 'Start' })).toHaveAttribute('aria-current', 'true')
+  const headerH = Math.round(await page.locator('header').evaluate((e) => e.getBoundingClientRect().height))
 
   await nav.getByRole('button', { name: 'Momenten' }).click()
   await expect
-    .poll(() => page.locator('#momenten').evaluate((e) => Math.abs(Math.round(e.getBoundingClientRect().top))), { timeout: 5000 })
+    .poll(() => page.locator('#momenten').evaluate((e, h) => Math.abs(Math.round(e.getBoundingClientRect().top) - h), headerH), { timeout: 5000 })
     .toBeLessThanOrEqual(2)
   await expect(nav.getByRole('button', { name: 'Momenten' })).toHaveAttribute('aria-current', 'true')
 
   await nav.getByRole('button', { name: 'Start' }).click()
   await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000 }).toBe(0)
+})
+
+test('aantal-pillen staan gelijk verdeeld: op mobiel 4 + 3, niet 6 + 1', async ({ page, isMobile }) => {
+  await openHome(page)
+  const radios = page.locator('#collectie').getByRole('radio')
+  const rows = await radios.evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))].length)
+  expect(rows).toBe(isMobile ? 2 : 1)
+  if (isMobile) {
+    const widths = await radios.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)))
+    // eerste rij 4 gelijke pillen, tweede rij 3 gelijke pillen
+    expect(new Set(widths.slice(0, 4)).size).toBe(1)
+    expect(new Set(widths.slice(4)).size).toBe(1)
+  }
 })
 
 test('het boeket groeit van 1 roos naar het gekozen aantal terwijl je scrolt', async ({ page }) => {

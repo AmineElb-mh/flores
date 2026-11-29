@@ -21,7 +21,7 @@ export function SiteHeader() {
   }, [count, animate, scope])
 
   return (
-    <header className="relative z-20 snap-start snap-always">
+    <header className="sticky top-0 z-40 bg-cream/90 backdrop-blur-md">
       <nav
         aria-label="Hoofdnavigatie"
         className="px-page mx-auto grid h-[var(--header-h)] max-w-page grid-cols-[1fr_auto_1fr] items-center"

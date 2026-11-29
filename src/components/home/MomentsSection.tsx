@@ -52,7 +52,7 @@ function Crossfade({ id, children }: { id: string; children: React.ReactNode }) 
 
 /**
  * Voor elk moment — een groot typografisch lijstje links, rechts een foto die per moment wisselt.
- * Eerder een terracotta blok met pills; nu editorial: grote Bodoni-namen (actief = cursief met rozen streepje),
+ * Eerder een terracotta blok met pills; nu editorial: grote Bodoni-namen (actief = cursief, rozenrood en naar voren geschoven),
  * een grote foto met terracotta paneel erachter, en de volgende foto die er schuin overheen valt.
  * Toegankelijk als verticale tabs (pijltje omhoog/omlaag); muis-hover selecteert ook.
  */
@@ -66,7 +66,7 @@ export function MomentsSection() {
     <section
       id="momenten"
       aria-labelledby="momenten-title"
-      className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start snap-always items-center"
+      className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start snap-always items-center"
     >
       <TabsPrimitive.Root
         value={value}
@@ -79,26 +79,24 @@ export function MomentsSection() {
             Voor elk <em>moment</em>
           </SectionHeading>
 
-          <TabsPrimitive.List aria-label="Kies een moment" className="mt-4 flex flex-col items-start lg:mt-[min(2rem,3.5dvh)]">
+          <TabsPrimitive.List aria-label="Kies een moment" className="mt-4 flex flex-col items-start lg:mt-[min(2rem,calc(3.5*var(--sv)))]">
             {moments.map((m) => (
               <TabsPrimitive.Trigger
                 key={m.id}
                 value={m.id}
                 onMouseEnter={() => setValue(m.id)}
-                className="group flex items-center gap-3 rounded-full py-0.5 text-left font-display text-[clamp(2.2rem,min(5.2vw,8.2dvh),4.75rem)] leading-[1.05] text-ink-muted transition-colors duration-300 hover:text-ink data-[state=active]:text-ink lg:gap-5"
+                className="group flex items-center rounded-full py-0.5 text-left font-display text-[clamp(2.2rem,min(5.2vw,calc(8.2*var(--sv))),4.75rem)] leading-[1.05] text-ink-muted transition-colors duration-300 hover:text-ink"
               >
-                {/* rozenrood streepje dat uitschuift bij het actieve moment */}
-                <span
-                  aria-hidden="true"
-                  className="h-[0.07em] w-0 shrink-0 bg-rose-700 transition-[width] duration-500 group-data-[state=active]:w-[0.9em]"
-                />
-                <span className="transition-transform duration-500 group-data-[state=active]:italic">{m.label}</span>
+                {/* Actief: rozenrood, cursief en een stukje naar voren geschoven */}
+                <span className="origin-left transition-[transform,color] duration-500 group-data-[state=active]:translate-x-4 group-data-[state=active]:scale-[1.04] group-data-[state=active]:text-rose-700 group-data-[state=active]:italic lg:group-data-[state=active]:translate-x-10">
+                  {m.label}
+                </span>
               </TabsPrimitive.Trigger>
             ))}
           </TabsPrimitive.List>
 
           {moments.map((m) => (
-            <TabsPrimitive.Content key={m.id} value={m.id} className="mt-4 lg:mt-[min(1.75rem,3dvh)]">
+            <TabsPrimitive.Content key={m.id} value={m.id} className="mt-4 lg:mt-[min(1.75rem,calc(3*var(--sv)))]">
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -110,7 +108,7 @@ export function MomentsSection() {
             </TabsPrimitive.Content>
           ))}
 
-          <Link to="/configurator" className={buttonVariants({ className: 'mt-6 hidden lg:mt-[min(2rem,3.5dvh)] lg:inline-flex' })}>
+          <Link to="/configurator" className={buttonVariants({ className: 'mt-6 hidden lg:mt-[min(2rem,calc(3.5*var(--sv)))] lg:inline-flex' })}>
             Stel jouw boeket samen.
           </Link>
         </div>
@@ -126,8 +124,8 @@ export function MomentsSection() {
           />
           <div
             className={cn(
-              'relative aspect-[4/5] w-[calc(min(33dvh,58vw)*4/5)] overflow-hidden rounded-card shadow-float',
-              'lg:w-[calc(min(66dvh,600px)*4/5)] lg:rounded-section',
+              'relative aspect-[4/5] w-[calc(min(calc(33*var(--sv)),58vw)*4/5)] overflow-hidden rounded-card shadow-float',
+              'lg:w-[calc(min(calc(66*var(--sv)),600px)*4/5)] lg:rounded-section',
             )}
           >
             <Crossfade id={active.id}>

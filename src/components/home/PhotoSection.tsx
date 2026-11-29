@@ -30,7 +30,7 @@ export function PhotoSection() {
       ref={ref}
       id="fotos"
       aria-label="Foto's van FLORES."
-      className="px-page mx-auto flex h-dvh min-h-[560px] max-w-page snap-start snap-always flex-col justify-center gap-4 lg:gap-8"
+      className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start snap-always flex-col justify-center gap-4 lg:gap-8"
     >
       <p className="font-script text-script-lg text-rose-700 lg:text-center">elk boeket een verhaal</p>
       <ul className="grid grid-cols-2 items-start gap-3 lg:flex lg:gap-6">
@@ -41,7 +41,7 @@ export function PhotoSection() {
             speed={[0.6, -0.4, 0.9, -0.7][i] ?? 0}
             {...reveal(i * 0.1, 40, 0.2)}
             style={{ '--ar': mosaic[i]?.ratio } as React.CSSProperties}
-            className={`h-[26dvh] lg:h-[min(54dvh,500px)] lg:min-w-0 lg:flex-[var(--ar)_1_0%] ${mosaic[i]?.lift ?? ''}`}
+            className={`h-[calc(26*var(--sv))] lg:h-[min(calc(54*var(--sv)),500px)] lg:min-w-0 lg:flex-[var(--ar)_1_0%] ${mosaic[i]?.lift ?? ''}`}
           >
             <MediaFrame
               media={media}

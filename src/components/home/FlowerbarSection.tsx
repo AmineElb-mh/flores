@@ -20,17 +20,17 @@ const reviews = [
  * 04 — De Flowerbar (verhuur voor evenementen), op één scherm.
  * [NIEUW, niet in design] Stijl afgeleid uit het design: boogvorm, gouden haarlijn, donkere pill.
  * [TE BEVESTIGEN] tekst over hoe de flowerbar werkt.
- * Mobiel toont de reviewcitaten niet (alleen de score), zodat alles op één scherm blijft.
+ * Mobiel en lage schermen (< 720px hoog) tonen de reviewcitaten niet (alleen de score), zodat alles op één scherm blijft.
  */
 export function FlowerbarSection() {
   return (
     <section
       id="flowerbar"
       aria-labelledby="flowerbar-title"
-      className="px-page mx-auto flex h-dvh min-h-[620px] max-w-page snap-start snap-always items-center"
+      className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start snap-always items-center"
     >
       <div className="grid w-full items-center gap-4 lg:grid-cols-12 lg:gap-0">
-        <motion.div {...reveal(0, 50, 0.3)} className="relative mx-auto w-[calc(25dvh*3/4)] lg:col-span-5 lg:mx-0 lg:w-[calc(min(78dvh,720px)*3/4)]">
+        <motion.div {...reveal(0, 50, 0.3)} className="relative mx-auto w-[calc(calc(25*var(--sv))*3/4)] lg:col-span-5 lg:mx-0 lg:w-[calc(min(calc(78*var(--sv)),720px)*3/4)]">
           <div className="relative overflow-hidden rounded-arch">
             <MediaFrame media={roles.flowerbar} sizes="(min-width: 1024px) 40vw, 40vw" aspect="3/4" focus="50% 60%" />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-cream/55 via-transparent to-transparent" />
@@ -86,7 +86,7 @@ export function FlowerbarSection() {
                 {site.stats.googleReviewCount} Google-reviews
               </span>
             </figcaption>
-            <ul className="mt-4 hidden gap-5 lg:grid lg:grid-cols-2">
+            <ul className="mt-4 hidden gap-5 lg:grid lg:grid-cols-2 [@media(height<720px)]:lg:hidden">
               {reviews.map((r) => (
                 <li key={r.name}>
                   <blockquote className="text-nav font-light">“{r.text}”</blockquote>
