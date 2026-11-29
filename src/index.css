@@ -250,3 +250,43 @@
 svg.lucide {
   stroke-width: 1.5;
 }
+
+/*
+ * Eén scherm per sectie (dvh = dynamische viewporthoogte: klopt ook met de mobiele adresbalk).
+ * --header-h: vaste headerhoogte, zodat hero + header samen exact 100dvh zijn.
+ */
+:root {
+  --header-h: 4.5rem;
+}
+@media (width >= 64rem) {
+  :root {
+    --header-h: 6rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-snap-type: y proximity;
+    }
+  }
+}
+
+/* FitCanvas: compositie die altijd volledig in het beschikbare vak past (breedte én hoogte). */
+@layer components {
+  .fit-box {
+    container-type: size;
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    display: grid;
+    place-items: center;
+  }
+  .fit-canvas {
+    --r: calc(var(--mW) / var(--mH));
+    width: min(100cqw, calc(100cqh * var(--r)));
+    container-type: inline-size;
+  }
+  @media (width >= 64rem) {
+    .fit-canvas {
+      --r: calc(var(--dW) / var(--dH));
+    }
+  }
+}

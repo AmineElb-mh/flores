@@ -15,7 +15,7 @@ export function SiteHeader() {
     <header className="relative z-20">
       <nav
         aria-label="Hoofdnavigatie"
-        className="px-page mx-auto grid max-w-page grid-cols-[1fr_auto_1fr] items-center py-4 md:py-7"
+        className="px-page mx-auto grid h-[var(--header-h)] max-w-page grid-cols-[1fr_auto_1fr] items-center"
       >
         {/* Links: menu (mobiel) of navigatie (desktop) */}
         <div className="flex items-center">

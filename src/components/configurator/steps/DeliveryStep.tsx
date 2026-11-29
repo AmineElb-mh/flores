@@ -5,6 +5,7 @@ import { nlBE } from 'react-day-picker/locale'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 import { Calendar } from '@/components/ui/calendar'
+import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { site } from '@/config/site'
@@ -30,7 +31,7 @@ const ADDRESS_FIELDS: { name: keyof AddressIn; label: string; autoComplete: stri
   { name: 'street', label: 'Straat en huisnummer', autoComplete: 'street-address', className: 'sm:col-span-2' },
   { name: 'postalCode', label: 'Postcode', autoComplete: 'postal-code', inputMode: 'numeric' },
   { name: 'city', label: 'Gemeente', autoComplete: 'address-level2' },
-  { name: 'phone', label: 'Telefoon ontvanger', autoComplete: 'tel', optional: true, inputMode: 'tel', className: 'sm:col-span-2' },
+  { name: 'phone', label: 'Telefoon', autoComplete: 'tel', optional: true, inputMode: 'tel' },
 ]
 
 function AddressForm({ issues, showErrors }: { issues: Issues; showErrors: boolean }) {
@@ -57,13 +58,13 @@ function AddressForm({ issues, showErrors }: { issues: Issues; showErrors: boole
   const err = (k: keyof AddressIn) => formState.errors[k]?.message ?? (showErrors ? issues[`address.${k}`] : undefined)
 
   return (
-    <fieldset className="mt-8">
-      <legend className="font-display text-2xl">Waar mag het naartoe?</legend>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+    <fieldset className="mt-5 lg:mt-4">
+      <legend className="font-display text-xl lg:text-2xl">Waar mag het naartoe?</legend>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {ADDRESS_FIELDS.map((f) => (
           <div key={f.name} className={f.className}>
             <Label htmlFor={`a-${f.name}`}>
-              {f.label} {f.optional && <span className="font-light text-ink-muted">(optioneel, voor de koerier)</span>}
+              {f.label} {f.optional && <span className="font-light text-ink-muted">(optioneel)</span>}
             </Label>
             <Input
               id={`a-${f.name}`}
@@ -71,17 +72,17 @@ function AddressForm({ issues, showErrors }: { issues: Issues; showErrors: boole
               inputMode={f.inputMode}
               aria-invalid={!!err(f.name)}
               aria-describedby={`a-${f.name}-err`}
-              className="mt-2 h-12"
+              className="mt-1.5 h-11 lg:h-10"
               {...register(f.name)}
             />
             <FieldError id={`a-${f.name}-err`}>{err(f.name)}</FieldError>
           </div>
         ))}
-        <div className="sm:col-span-2">
+        <div>
           <Label htmlFor="a-note">
             Opmerking <span className="font-light text-ink-muted">(optioneel)</span>
           </Label>
-          <Input id="a-note" placeholder="Bv. bel aan bij de buren" className="mt-2 h-12" {...register('note')} />
+          <Input id="a-note" placeholder="Bv. bel aan bij de buren" className="mt-1.5 h-11 lg:h-10" {...register('note')} />
         </div>
       </div>
       <p className="mt-3 text-label text-ink-muted">We bezorgen tot {site.deliveryRadiusKm} km rond Antwerpen.</p>
@@ -138,10 +139,10 @@ export function DeliveryStep({ issues, showErrors, now }: { issues: Issues; show
         )}
       </p>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[auto_1fr]">
+      <div className={cn('mt-5 grid gap-6 lg:mt-6 lg:gap-8', mode !== 'last-minute' && 'lg:grid-cols-[auto_1fr]')}>
         {mode !== 'last-minute' && (
           <div>
-            <p id="datum-label" className="font-display text-2xl">
+            <p id="datum-label" className="font-display text-xl lg:text-2xl">
               {mode === 'afhalen' ? 'Wanneer haal je het op?' : 'Wanneer bezorgen we?'}
             </p>
             <Calendar
@@ -157,14 +158,14 @@ export function DeliveryStep({ issues, showErrors, now }: { issues: Issues; show
                 const iso = toISO(d)
                 return iso < first || iso > last || !isDateBookable(delivery.method, iso, now)
               }}
-              className="mt-3 rounded-panel bg-white p-3 shadow-panel [--cell-size:--spacing(10)]"
+              className="mt-2 rounded-panel bg-white p-2 shadow-panel [--cell-size:--spacing(10)] lg:[--cell-size:--spacing(8)]"
             />
             {showErrors && <FieldError>{issues.date}</FieldError>}
           </div>
         )}
 
         <div>
-          <p id="slot-label" className="font-display text-2xl">
+          <p id="slot-label" className="font-display text-xl lg:text-2xl">
             Tijdslot
           </p>
           {delivery.date ? (
@@ -184,10 +185,9 @@ export function DeliveryStep({ issues, showErrors, now }: { issues: Issues; show
             <p className="mt-3 text-nav font-light text-ink-muted">Kies eerst een datum.</p>
           )}
           {showErrors && <FieldError>{issues.slot}</FieldError>}
+          {delivery.method === 'bezorgen' && <AddressForm issues={issues} showErrors={showErrors} />}
         </div>
       </div>
-
-      {delivery.method === 'bezorgen' && <AddressForm issues={issues} showErrors={showErrors} />}
     </>
   )
 }

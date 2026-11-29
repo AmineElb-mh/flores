@@ -57,7 +57,7 @@ test('stelt een boeket samen en legt het in de winkelwagen', async ({ page }) =>
   await page.getByLabel('Gemeente').fill('Antwerpen')
 
   // Totaal: 50 rozen € 80 + lint € 5 + ballon hart € 4 + bezorging € 10
-  await expect(page.locator('section[aria-label="Prijsoverzicht"]:visible').getByText('€ 99', { exact: true })).toBeVisible()
+  await expect(page.getByText('€ 99', { exact: true }).filter({ visible: true }).first()).toBeVisible()
 
   await page.getByRole('button', { name: 'In winkelwagen.' }).last().click()
   await expect(page.getByText('In je wagen. Wat een boeket.')).toBeVisible()

@@ -17,22 +17,22 @@ const moments = [
 /** "02. Voor elk moment." — terracotta blok (radius 40px) uit het design, pills als tabs. */
 export function MomentsSection() {
   return (
-    <section id="momenten" aria-labelledby="momenten-title" className="mx-auto max-w-page scroll-mt-6 px-3 py-10 lg:px-14 lg:py-[60px]">
+    <section id="momenten" aria-labelledby="momenten-title" className="mx-auto flex h-dvh min-h-[600px] max-w-page snap-start items-center px-3 lg:px-14">
       <TabsPrimitive.Root
         defaultValue="gewoon-omdat"
-        className="relative block rounded-section bg-terracotta px-6 pt-14 pb-10 lg:min-h-[560px] lg:px-16 lg:py-[90px]"
+        className="relative block w-full rounded-section bg-terracotta px-6 pt-10 pb-6 lg:min-h-[min(560px,76dvh)] lg:px-16 lg:py-[min(90px,8dvh)]"
       >
         <div className="relative z-10 lg:max-w-[52%]">
           <SectionHeading number="02." id="momenten-title" size="lg" numberClassName="text-ink" inline={false}>
             Voor elk <em>moment</em>
           </SectionHeading>
 
-          <TabsPrimitive.List aria-label="Kies een moment" className="mt-9 flex flex-wrap gap-3 lg:gap-3.5">
+          <TabsPrimitive.List aria-label="Kies een moment" className="mt-6 flex flex-wrap gap-2 lg:mt-[min(2.25rem,3.5dvh)] lg:gap-3.5">
             {moments.map((m) => (
               <TabsPrimitive.Trigger
                 key={m.id}
                 value={m.id}
-                className="rounded-full bg-cream px-6 py-3.5 text-pill font-medium tracking-pill text-ink transition-colors hover:bg-white data-[state=active]:bg-rose-700 data-[state=active]:text-white lg:px-[30px] lg:py-4"
+                className="rounded-full bg-cream px-5 py-3 text-pill font-medium tracking-pill text-ink transition-colors hover:bg-white data-[state=active]:bg-rose-700 data-[state=active]:text-white lg:px-[30px] lg:py-4"
               >
                 {m.label}
               </TabsPrimitive.Trigger>
@@ -42,9 +42,9 @@ export function MomentsSection() {
 
         {moments.map((m) => (
           <TabsPrimitive.Content key={m.id} value={m.id} className="data-[state=inactive]:hidden">
-            <p className="relative z-10 mt-10 font-script text-script-lg lg:max-w-[48%]">{m.line}</p>
+            <p className="relative z-10 mt-4 font-script text-script-lg lg:mt-[min(2.5rem,4dvh)] lg:max-w-[48%]">{m.line}</p>
             {/* Foto steekt boven het blok uit, zoals de rozen in het design */}
-            <div className="relative mt-8 lg:absolute lg:-top-[60px] lg:right-[110px] lg:mt-0 lg:w-[min(30vw,380px)]">
+            <div className="relative mx-auto mt-4 w-[calc(21dvh*4/5)] lg:absolute lg:-top-[60px] lg:right-[110px] lg:mx-0 lg:mt-0 lg:w-[min(30vw,380px,calc(52dvh*4/5))]">
               <MediaFrame
                 media={m.role}
                 sizes="(min-width: 1024px) 380px, 90vw"
@@ -58,11 +58,11 @@ export function MomentsSection() {
         <Rose className="pointer-events-none absolute -top-8 right-4 z-20 w-24 lg:-top-[70px] lg:right-[40px] lg:w-[150px]" />
         <Rose
           color="roze"
-          className="pointer-events-none absolute right-[42%] bottom-[-30px] z-20 hidden w-[130px] lg:block"
+          className="pointer-events-none absolute right-[42%] bottom-[-3dvh] z-20 hidden w-[130px] lg:block"
         />
-        <Rose className="pointer-events-none absolute right-[50px] bottom-[-50px] z-20 hidden w-[190px] lg:block" />
+        <Rose className="pointer-events-none absolute right-[50px] bottom-[-4dvh] z-20 hidden w-[190px] lg:block" />
 
-        <Link to="/configurator" className={buttonVariants({ className: 'relative z-10 mt-8 lg:mt-12' })}>
+        <Link to="/configurator" className={buttonVariants({ className: 'relative z-10 mt-8 hidden lg:mt-[min(3rem,4.5dvh)] lg:inline-flex' })}>
           Stel jouw boeket samen.
         </Link>
       </TabsPrimitive.Root>

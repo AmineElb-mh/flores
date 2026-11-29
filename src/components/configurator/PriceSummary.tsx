@@ -9,18 +9,21 @@ export function PriceSummary({
   quote,
   onSubmit,
   submitLabel = 'In winkelwagen.',
+  compact = false,
   className,
 }: {
   quote: Quote
   onSubmit?: () => void
   submitLabel?: string
+  /** Kleinere regels en marges, voor een vast kader op één scherm. */
+  compact?: boolean
   className?: string
 }) {
   return (
-    <section aria-label="Prijsoverzicht" className={cn('rounded-card bg-white p-6 shadow-float lg:p-[34px]', className)}>
-      <ul className="text-[15px]">
+    <section aria-label="Prijsoverzicht" className={cn('rounded-card bg-white shadow-float', compact ? 'p-5' : 'p-6 lg:p-[34px]', className)}>
+      <ul className={compact ? 'text-nav' : 'text-[15px]'}>
         {quote.lines.map((l) => (
-          <li key={l.id} className="flex justify-between gap-4 py-1.5">
+          <li key={l.id} className={cn('flex justify-between gap-4', compact ? 'py-0.5' : 'py-1.5')}>
             <span>
               {l.label}
               {l.qty && l.qty > 1 ? ` × ${l.qty}` : ''}
@@ -29,21 +32,21 @@ export function PriceSummary({
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex items-baseline justify-between border-t border-line pt-4">
-        <span className="font-display text-3xl">
+      <div className={cn('flex items-baseline justify-between border-t border-line', compact ? 'mt-2 pt-3' : 'mt-3 pt-4')}>
+        <span className={cn('font-display', compact ? 'text-2xl' : 'text-3xl')}>
           Totaal
           <Dot />
         </span>
-        <span className="font-display text-[40px] leading-none" aria-live="polite">
+        <span className={cn('font-display leading-none', compact ? 'text-[32px]' : 'text-[40px]')} aria-live="polite">
           {formatEuro(quote.total)}
         </span>
       </div>
       {onSubmit && (
-        <Button onClick={onSubmit} className="mt-5 w-full">
+        <Button onClick={onSubmit} className={cn('w-full', compact ? 'mt-3 py-3' : 'mt-5')}>
           {submitLabel}
         </Button>
       )}
-      <p className="mt-3.5 text-center text-label text-ink-muted">Bancontact · iDEAL · Creditcard · Apple Pay</p>
+      <p className={cn('text-center text-label text-ink-muted', compact ? 'mt-2' : 'mt-3.5')}>Bancontact · iDEAL · Creditcard · Apple Pay</p>
     </section>
   )
 }

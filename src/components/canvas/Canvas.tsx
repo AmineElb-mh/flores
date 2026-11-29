@@ -57,3 +57,18 @@ export function Placed({ m, d, as: Tag = 'div', className, style, children, ...r
     </Tag>
   )
 }
+
+/**
+ * Zoals Canvas, maar schaalt mee met de hoogte van de ouder (die een flex-kolom met vaste hoogte moet zijn):
+ * de compositie past altijd volledig op het scherm. Kinderen kunnen `cqw`-eenheden gebruiken
+ * (1cqw = 1% van de canvasbreedte) voor tekst die mee moet schalen.
+ */
+export function FitCanvas({ m, d, className, children }: CanvasProps) {
+  return (
+    <div className="fit-box">
+      <Canvas m={m} d={d} className={cn('fit-canvas', className)}>
+        {children}
+      </Canvas>
+    </div>
+  )
+}

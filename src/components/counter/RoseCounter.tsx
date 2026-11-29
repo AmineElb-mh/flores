@@ -10,8 +10,8 @@ import { DELIVERY, PERSONALISATION_PRICES, ROSE_TIERS, roseTier, type RoseCount 
 
 /**
  * Rozen-teller: kies een aantal, zie de prijs en het boeket live meegroeien.
+ * Past op één scherm: de boog is hoogte-gebonden (dvh), de tekst ernaast of eronder.
  * Inspiratie (Dribbble): aantal-selector direct naast de prijs; boeket steekt buiten zijn boogkader.
- * Prijs = rozenprijs uit de prijslijst; de volledige berekening gebeurt in src/shared/pricing.ts.
  */
 export function RoseCounter({ className }: { className?: string }) {
   const count = useBouquetStore((s) => s.bouquet.count)
@@ -20,9 +20,8 @@ export function RoseCounter({ className }: { className?: string }) {
   const price = roseTier(count).price
 
   return (
-    <div className={cn('grid items-center gap-10 lg:grid-cols-12 lg:gap-0', className)}>
-      {/* Boeket in een boog (vorm uit het configurator-design) */}
-      <div className="relative mx-auto w-full max-w-[420px] lg:col-span-5 lg:max-w-none">
+    <div className={cn('grid items-center gap-5 lg:grid-cols-12 lg:gap-0', className)}>
+      <div className="relative mx-auto w-[calc(33dvh*4/5)] lg:col-span-5 lg:w-[calc(min(74dvh,680px)*4/5)]">
         <div className="aspect-[4/5] rounded-arch bg-blush-400/35" />
         <div className="absolute inset-x-[6%] top-[14%] lg:-inset-x-[4%]">
           <RoseCluster
@@ -33,7 +32,7 @@ export function RoseCounter({ className }: { className?: string }) {
             className="animate-in fade-in-0 zoom-in-90 duration-500 motion-reduce:animate-none"
           />
         </div>
-        <span className="absolute bottom-6 left-1/2 -translate-x-1/2 font-script text-3xl text-rose-700">
+        <span className="absolute bottom-4 left-1/2 -translate-x-1/2 font-script text-2xl whitespace-nowrap text-rose-700 lg:bottom-6 lg:text-3xl">
           {count} rozen
         </span>
       </div>
@@ -42,7 +41,7 @@ export function RoseCounter({ className }: { className?: string }) {
         <p className="text-label tracking-label uppercase">
           <span className="font-display text-lg text-rose-700">01.</span> Aantal rozen
         </p>
-        <h3 className="mt-3 font-display text-display-md font-normal">
+        <h3 className="mt-2 font-display text-display-md font-normal lg:mt-3">
           Kies jouw <em>aantal</em>
           <Dot />
         </h3>
@@ -52,33 +51,33 @@ export function RoseCounter({ className }: { className?: string }) {
           onValueChange={(v) => setCount(Number(v) as RoseCount)}
           aria-label="Aantal rozen"
           orientation="horizontal"
-          className="mt-8 flex flex-wrap gap-2.5"
+          className="mt-5 flex flex-wrap gap-2 lg:mt-8 lg:gap-2.5"
         >
           {ROSE_TIERS.map((t) => (
             <RadioGroup.Item
               key={t.count}
               value={String(t.count)}
               aria-label={`${t.count} rozen, ${formatEuro(t.price)}`}
-              className="min-w-[4.25rem] rounded-full border border-ink px-5 py-3.5 text-pill font-medium tracking-pill transition-colors hover:bg-ink hover:text-cream data-[state=checked]:border-rose-700 data-[state=checked]:bg-rose-700 data-[state=checked]:text-white"
+              className="min-w-14 rounded-full border border-ink px-4 py-3 text-pill font-medium tracking-pill transition-colors hover:bg-ink hover:text-cream data-[state=checked]:border-rose-700 data-[state=checked]:bg-rose-700 data-[state=checked]:text-white lg:min-w-[4.25rem] lg:px-5 lg:py-3.5"
             >
               {t.count}
             </RadioGroup.Item>
           ))}
         </RadioGroup.Root>
 
-        <div className="mt-9 flex flex-wrap items-end gap-x-6 gap-y-2">
-          <p aria-live="polite" aria-atomic="true" className="font-display text-[clamp(3.5rem,7vw,5.5rem)] leading-none">
+        <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-1 lg:mt-9">
+          <p aria-live="polite" aria-atomic="true" className="font-display text-[clamp(3rem,7vw,5.5rem)] leading-none">
             <span className="sr-only">{count} rozen: </span>
             {formatEuro(price)}
           </p>
-          <p className="pb-2 text-nav text-ink-muted">incl. gipskruid-rand</p>
+          <p className="pb-1 text-nav text-ink-muted lg:pb-2">incl. gipskruid-rand</p>
         </div>
-        <p className="mt-3 text-nav font-light">
+        <p className="mt-2 text-nav font-light lg:mt-3">
           Lint met tekst + {formatEuro(PERSONALISATION_PRICES.ribbon)} · Bezorging {formatEuro(DELIVERY.bezorgen.price)} ·
           Afhalen gratis
         </p>
 
-        <Link to={`/configurator?rozen=${count}`} className={buttonVariants({ className: 'mt-9' })}>
+        <Link to={`/configurator?rozen=${count}`} className={buttonVariants({ className: 'mt-5 lg:mt-9' })}>
           Maak het persoonlijk.
         </Link>
       </div>

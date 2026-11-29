@@ -19,9 +19,9 @@ const clean = (v?: string) => (v?.trim() ? v.trim() : undefined)
 /** Live lintpreview — zoals in het design: wit paneel, terracotta lijnen, script in rozenrood. */
 function RibbonPreview({ text }: { text?: string }) {
   return (
-    <div className="rounded-panel bg-white px-5 py-6 shadow-panel lg:px-[30px]">
-      <div className="border-y border-terracotta px-3 py-3.5 text-center font-script" aria-hidden="true">
-        <span className={text ? 'text-[clamp(2rem,5vw,2.875rem)] leading-tight text-rose-700' : 'text-3xl text-ink-muted/60'}>
+    <div className="rounded-panel bg-white px-5 py-3 shadow-panel lg:px-[30px]">
+      <div className="border-y border-terracotta px-3 py-2 text-center font-script" aria-hidden="true">
+        <span className={text ? 'text-[clamp(1.75rem,4vw,2.5rem)] leading-tight text-rose-700' : 'text-3xl text-ink-muted/60'}>
           {text || 'Voor altijd ja, Sofie'}
         </span>
       </div>
