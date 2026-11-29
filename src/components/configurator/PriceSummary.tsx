@@ -29,7 +29,7 @@ export function PriceSummary({
               {l.label}
               {l.qty && l.qty > 1 ? ` × ${l.qty}` : ''}
             </span>
-            <span className={l.amount === 0 ? 'text-ink-muted' : undefined}>{l.amount === 0 ? 'inbegrepen' : formatEuro(l.amount)}</span>
+            <span className={l.amount === 0 ? 'text-ink-muted' : undefined}>{l.amount === 0 ? (l.id.startsWith('levering') ? 'gratis' : 'inbegrepen') : formatEuro(l.amount)}</span>
           </li>
         ))}
       </ul>
@@ -42,7 +42,9 @@ export function PriceSummary({
           <span className="sr-only" aria-live="polite" aria-atomic="true">
             Totaal {formatEuro(quote.total)}
           </span>
-          <AnimatedEuro cents={quote.total} />
+          <span data-testid="total">
+            <AnimatedEuro cents={quote.total} />
+          </span>
         </span>
       </div>
       {onSubmit && (

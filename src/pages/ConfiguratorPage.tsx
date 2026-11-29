@@ -133,21 +133,23 @@ export default function ConfiguratorPage() {
 
           <div className="flex min-h-0 min-w-0 flex-col lg:order-1">
             <nav aria-label="Stappen" className="shrink-0">
-              <ol className="relative flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+              {/* Alle stappen passen altijd naast elkaar (geen scroll): nummers, op brede schermen ook de titels */}
+              <ol className="flex items-center justify-between">
                 {STEPS.map((s, i) => (
-                  <li key={s.id} className="shrink-0">
+                  <li key={s.id} className="min-w-0">
                     <button
                       type="button"
                       onClick={() => goTo(i)}
                       disabled={i > reached}
+                      aria-label={`Stap ${i + 1}: ${s.title}`}
                       aria-current={i === step ? 'step' : undefined}
                       className={cn(
-                        'relative rounded-full px-3.5 py-2 text-label tracking-label uppercase transition-[color,background-color,transform] duration-200 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40',
+                        'flex items-center gap-1 rounded-full px-2.5 py-2 text-[11px] tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,transform] duration-200 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40 min-[1340px]:gap-1.5 min-[1340px]:text-[11.5px]',
                         i === step ? 'bg-ink text-cream' : 'hover:bg-gypsophila',
                       )}
                     >
-                      <span className="relative font-display text-sm normal-case">{pad(i + 1)}.</span>
-                      <span className={cn('relative pl-1.5', i !== step && 'sr-only')}>{s.title}</span>
+                      <span className="font-display text-sm normal-case">{pad(i + 1)}.</span>
+                      <span className={cn(i !== step && 'hidden min-[1340px]:inline')}>{s.title}</span>
                     </button>
                   </li>
                 ))}
@@ -215,7 +217,7 @@ export default function ConfiguratorPage() {
                 </SheetContent>
               </Sheet>
             </p>
-            <p className="font-display text-2xl leading-none">{formatEuro(quote.total)}</p>
+            <p data-testid="total" className="font-display text-2xl leading-none">{formatEuro(quote.total)}</p>
           </div>
           <Button onClick={next}>{isLast ? 'In winkelwagen.' : 'Volgende.'}</Button>
         </div>

@@ -4,7 +4,8 @@
  * - createRoseGeometry(): één roos uit vijf lagen gebogen bloemblaadjes (knop → open),
  *   met grijswaarden als vertex colors; de kleur komt per instantie (InstancedMesh).
  * - domeLayout(): de rozen op een koepel, verdeeld volgens de gulden hoek, met het echte aantal.
- * - roseColorIndices(): 1 kleur, 2 kleuren gemengd, of een letter in de tweede kleur.
+ * - roseColorIndices(): 1 kleur, of 2 kleuren gelijkmatig gemengd
+ * - domeSurfaceY(): hoogte van het boeketoppervlak (voor letter, sluier en lint).
  */
 import { BufferGeometry, Float32BufferAttribute, Matrix4, PlaneGeometry, Quaternion, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -108,6 +109,8 @@ export interface RosePlacement {
 
 export interface DomeLayout {
   roses: RosePlacement[]
+  /** straal van de bol waarop de rozen liggen */
+  sphere: number
   /** straal van het rozenoppervlak (bovenaanzicht) */
   radius: number
   /** hoogte van de rand van de koepel */
@@ -142,7 +145,32 @@ export function domeLayout(count: number): DomeLayout {
     })
   }
   const edgeY = Math.sqrt(Math.max(0, sphere ** 2 - radius ** 2)) - sphere
-  return { roses, radius, edgeY }
+  return { roses, sphere, radius, edgeY }
+}
+
+/* ------------------------------------------------------------------ oppervlak */
+
+/** Hoogte van het rozenoppervlak op afstand r van het midden; erbuiten valt het weg (draperie van lint en sluier). */
+export function domeSurfaceY(layout: DomeLayout, r: number, droop = 1.1): number {
+  const { sphere, radius } = layout
+  const onDome = (rr: number) => Math.sqrt(Math.max(0, sphere ** 2 - rr ** 2)) - sphere
+  return r <= radius ? onDome(r) : onDome(radius) - (r - radius) * droop
+}
+
+/** De rozenkoppen steken ± dit boven het oppervlak uit. */
+export const ROSE_TOP = 0.5
+
+/**
+ * Verticale plaats (in eenheden van de boeketstraal, − = bovenkant van het scherm) van de drie
+ * personalisaties, zodat ze elkaar niet overlappen.
+ */
+export function personalisationSlots(has: { letter: boolean; veil: boolean; ribbon: boolean }) {
+  const { letter: l, veil: v, ribbon: r } = has
+  if (l && v && r) return { letter: -0.46, veil: -0.02, ribbon: 0.46 }
+  if (l && v) return { letter: -0.34, veil: 0.36, ribbon: 0 }
+  if (l && r) return { letter: -0.36, veil: 0, ribbon: 0.3 }
+  if (v && r) return { letter: 0, veil: -0.3, ribbon: 0.3 }
+  return { letter: 0, veil: 0, ribbon: 0.04 }
 }
 
 /* ------------------------------------------------------------------ kleuren */
@@ -151,16 +179,10 @@ export function domeLayout(count: number): DomeLayout {
  * Kleurindex (0 of 1) per roos.
  * - 1 kleur → alles 0
  * - 2 kleuren → precies de helft elk, gelijkmatig gemengd
- * - letter → rozen binnen de letter krijgen kleur 1 (de tweede kleur)
  */
-export function roseColorIndices(
-  layout: DomeLayout,
-  colorCount: number,
-  letterMask?: (u: number, v: number) => boolean,
-): number[] {
+export function roseColorIndices(layout: DomeLayout, colorCount: number): number[] {
   const n = layout.roses.length
   if (colorCount < 2) return new Array(n).fill(0)
-  if (letterMask) return layout.roses.map((r) => (letterMask(r.disc[0], r.disc[1]) ? 1 : 0))
   // Gelijkmatig mengen: helft van de indices in vaste, geschudde volgorde
   const rnd = seeded(n * 17 + 3)
   const order = Array.from({ length: n }, (_, i) => i)

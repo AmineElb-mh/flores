@@ -6,7 +6,6 @@ import { FieldError, PillToggle } from '../ui/Pills'
 
 export function ColorStep({ issues, showErrors }: { issues: Issues; showErrors: boolean }) {
   const colors = useBouquetStore((s) => s.bouquet.colors)
-  const letter = useBouquetStore((s) => s.bouquet.personalisation.letter)
   const toggle = useBouquetStore((s) => s.toggleColor)
 
   return (
@@ -26,12 +25,6 @@ export function ColorStep({ issues, showErrors }: { issues: Issues; showErrors: 
           )
         })}
       </div>
-      {letter && colors.length === 2 && (
-        <p className="mt-4 text-nav font-light">
-          De letter ‘{letter}’ maken we in <strong className="font-medium">{COLORS[colors[1]].label.toLowerCase()}</strong> op
-          een bed van {COLORS[colors[0]].label.toLowerCase()}.
-        </p>
-      )}
       {showErrors && <FieldError>{issues.colors}</FieldError>}
     </>
   )

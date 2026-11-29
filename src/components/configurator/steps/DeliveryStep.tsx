@@ -118,8 +118,8 @@ export function DeliveryStep({ issues, showErrors, now }: { issues: Issues; show
         value={mode}
         onChange={choose}
         options={[
-          { value: 'bezorgen', label: `Bezorgen · ${formatEuro(DELIVERY.bezorgen.price)}` },
           { value: 'afhalen', label: 'Afhalen in de winkel' },
+          { value: 'bezorgen', label: `Bezorgen · ${formatEuro(DELIVERY.bezorgen.price)}` },
           {
             value: 'last-minute',
             label: 'Last minute',

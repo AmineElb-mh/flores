@@ -34,18 +34,24 @@ export const COLORS = {
 export type ColorId = keyof typeof COLORS
 export const MAX_COLORS = 2
 
-/** Letter in rozen kan vanaf 50 rozen (bevestigd door klant). */
+/** Bloemenletter (letter van gipskruid op het boeket) kan vanaf 50 rozen. [TE BEVESTIGEN: was een regel voor rozenletters] */
 export const LETTER_MIN_ROSES = 50
 
-/** Afwerkingen uit het design. "Met parels" = doorschijnende folie met parels (brief). */
+/** Afwerkingen (parels en basket zijn op verzoek van de klant geschrapt, 29-11-2026). */
 export const FINISHES = {
   gipskruid: { label: 'Gipskruid-rand', price: 0 }, // TODO prijs bevestigen
   'folie-wit': { label: 'Folie wit', price: 0 }, // TODO
   'folie-zwart': { label: 'Folie zwart', price: 0 }, // TODO
-  'folie-parels': { label: 'Doorschijnende folie met parels', price: 0 }, // TODO
-  basket: { label: 'Basket', price: 0 }, // TODO
 } as const
 export type FinishId = keyof typeof FINISHES
+
+/** Lint: kleur van het lint en van de tekst (goud, wit of zwart; nooit dezelfde kleur als het lint). */
+export const RIBBON_COLORS = { wit: { label: 'Wit' }, zwart: { label: 'Zwart' } } as const
+export const RIBBON_INKS = { goud: { label: 'Goud' }, wit: { label: 'Wit' }, zwart: { label: 'Zwart' } } as const
+export type RibbonColor = keyof typeof RIBBON_COLORS
+export type RibbonInk = keyof typeof RIBBON_INKS
+export const DEFAULT_RIBBON_COLOR: RibbonColor = 'wit'
+export const DEFAULT_RIBBON_INK: RibbonInk = 'goud'
 
 export const PERSONALISATION_PRICES = {
   letter: 0, // TODO

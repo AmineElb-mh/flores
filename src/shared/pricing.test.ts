@@ -29,7 +29,7 @@ describe('priceBouquet', () => {
     expect(DELIVERY.bezorgen.price).toBe(1000)
   })
 
-  it('rekent € 5 voor tekst op lint; letter en naam + datum zijn inbegrepen', () => {
+  it('rekent € 5 voor tekst op lint; bloemenletter en naam + datum zijn inbegrepen', () => {
     const base = priceBouquet(pickup).total
     expect(priceBouquet({ ...pickup, personalisation: { ribbon: 'Voor altijd ja, Sofie' } }).total).toBe(base + 500)
     expect(priceBouquet({ ...pickup, personalisation: { letter: 'S', names: 'Jakub & Narjiss', date: '28.11.2026' } }).total).toBe(base)
@@ -46,13 +46,13 @@ describe('priceBouquet', () => {
       ...DEFAULT_BOUQUET,
       count: 150,
       colors: ['rood', 'wit'],
-      finish: 'basket',
+      finish: 'folie-zwart',
       personalisation: { letter: 'A', names: 'A & B', ribbon: 'Ja!' },
       extras: [{ id: 'chocolade-mand-large', qty: 1 }, { id: 'macarons-10', qty: 2 }],
     })
     expect(q.total).toBe(q.lines.reduce((s, l) => s + l.amount, 0))
     expect(Number.isInteger(q.total)).toBe(true)
-    expect(q.total).toBe(24000 + 0 + 500 + 12000 + 5000 + 1000)
+    expect(q.total).toBe(24000 + 0 + 500 + 12000 + 5000) // afhalen: geen bezorging
   })
 
   it('noemt beide kleuren in de rozenregel', () => {
@@ -60,15 +60,28 @@ describe('priceBouquet', () => {
   })
 
   it('toont regels zoals in het design', () => {
-    const q = priceBouquet({ ...DEFAULT_BOUQUET, personalisation: { ribbon: 'Voor altijd ja, Sofie' } })
+    const q = priceBouquet({ ...DEFAULT_BOUQUET, personalisation: { ribbon: 'Voor altijd ja, Sofie' }, delivery: { method: 'bezorgen' } })
     expect(q.lines.map((l) => l.label)).toEqual(['30 rozen, rood', 'Gipskruid-rand', 'Lint met tekst', 'Bezorging'])
+  })
+
+  it('rekent standaard de afhaalprijs: bezorging komt er pas bij als de klant dat kiest', () => {
+    expect(DEFAULT_BOUQUET.delivery.method).toBe('afhalen')
+    const q = priceBouquet(DEFAULT_BOUQUET)
+    expect(q.total).toBe(5000)
+    expect(q.lines.at(-1)).toMatchObject({ label: 'Afhalen in de winkel', amount: 0 })
+    expect(priceBouquet({ ...DEFAULT_BOUQUET, delivery: { method: 'bezorgen' } }).total).toBe(6000)
+  })
+
+  it('lintkleur en tekstkleur kosten niets extra', () => {
+    const plain = priceBouquet({ ...pickup, personalisation: { ribbon: 'Hallo' } }).total
+    expect(priceBouquet({ ...pickup, personalisation: { ribbon: 'Hallo', ribbonColor: 'zwart', ribbonInk: 'wit' } }).total).toBe(plain)
   })
 })
 
 describe('quoteFromInput (servergebruik)', () => {
   it('negeert een meegestuurde prijs van de client', () => {
     const r = quoteFromInput({ ...DEFAULT_BOUQUET, total: 1, price: 1, lines: [{ amount: 1 }] })
-    expect(r.ok && r.quote.total).toBe(6000)
+    expect(r.ok && r.quote.total).toBe(5000)
   })
 
   it('weigert een aantal dat niet op de prijslijst staat', () => {

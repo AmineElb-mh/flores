@@ -27,7 +27,7 @@ export function CountStep() {
       </p>
       {letter && count < LETTER_MIN_ROSES && (
         <p className="mt-3 text-nav text-destructive">
-          Je koos een letter in rozen. Die kan vanaf {LETTER_MIN_ROSES} rozen.
+          Je koos een bloemenletter. Die kan vanaf {LETTER_MIN_ROSES} rozen.
         </p>
       )}
     </>

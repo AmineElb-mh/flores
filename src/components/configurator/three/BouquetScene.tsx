@@ -15,8 +15,10 @@ import {
   Vector3,
   type BufferGeometry,
 } from 'three'
-import type { ColorId, FinishId } from '@/shared/catalog'
-import { createRoseGeometry, domeLayout, roseColorIndices, seeded, type DomeLayout } from './bouquetGeometry'
+import type { ColorId, FinishId, RibbonColor, RibbonInk } from '@/shared/catalog'
+import { createRoseGeometry, domeLayout, personalisationSlots, roseColorIndices, seeded, type DomeLayout } from './bouquetGeometry'
+import { useFontsReady } from '@/hooks/useFontsReady'
+import { FlowerLetter, Ribbon, Veil } from './personalisation3d'
 
 /** Rozenkleuren in 3D (iets helderder dan de 2D-tokens: belichting dimt ze). */
 const ROSE_3D: Record<ColorId, string> = { rood: '#a3101f', roze: '#efa7ba', wit: '#f6f1e8' }
@@ -25,7 +27,15 @@ export interface BouquetSceneProps {
   count: number
   colors: ColorId[]
   finish: FinishId
+  /** Bloemenletter (gipskruid) */
   letter?: string
+  /** Namen en datum op de sluier */
+  names?: string
+  date?: string
+  /** Tekst en opmaak van het lint */
+  ribbon?: string
+  ribbonColor: RibbonColor
+  ribbonInk: RibbonInk
   /** Automatisch draaien (uit bij prefers-reduced-motion) */
   autoRotate: boolean
   /** Slepen om te draaien (uit op touch, zodat de pagina gewoon scrollt) */
@@ -34,46 +44,19 @@ export interface BouquetSceneProps {
   active: boolean
 }
 
-/* ------------------------------------------------------------------ letter */
-
-/** Rastert een letter (Bodoni Moda 700) naar een masker op de schijf (u, v ∈ −1…1). */
-function letterMask(letter: string): (u: number, v: number) => boolean {
-  const size = 128
-  const c = document.createElement('canvas')
-  c.width = c.height = size
-  const ctx = c.getContext('2d')!
-  ctx.fillStyle = ctx.strokeStyle = '#000'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.font = `700 ${size * 0.8}px "Bodoni Moda", Didot, serif`
-  // Dikkere lijnen: de fijne Bodoni-haarlijnen vallen anders tussen de rozen weg
-  ctx.lineJoin = 'round'
-  ctx.lineWidth = size * 0.1
-  ctx.strokeText(letter, size / 2, size * 0.54)
-  ctx.fillText(letter, size / 2, size * 0.54)
-  const data = ctx.getImageData(0, 0, size, size).data
-  return (u, v) => {
-    const x = Math.round(((u + 1) / 2) * (size - 1))
-    const y = Math.round(((v + 1) / 2) * (size - 1))
-    if (x < 0 || y < 0 || x >= size || y >= size) return false
-    return data[(y * size + x) * 4 + 3] > 110
-  }
-}
-
 /* ------------------------------------------------------------------ rozen */
 
 const roseGeometry = createRoseGeometry()
 const dummy = new Object3D()
 
-function Roses({ layout, colors, letter }: { layout: DomeLayout; colors: ColorId[]; letter?: string }) {
+function Roses({ layout, colors }: { layout: DomeLayout; colors: ColorId[] }) {
   const meshA = useRef<InstancedMesh>(null)
   const meshB = useRef<InstancedMesh>(null)
 
   const split = useMemo(() => {
-    const mask = letter && colors.length === 2 ? letterMask(letter) : undefined
-    const idx = roseColorIndices(layout, colors.length, mask)
+    const idx = roseColorIndices(layout, colors.length)
     return [layout.roses.filter((_, i) => idx[i] === 0), layout.roses.filter((_, i) => idx[i] === 1)]
-  }, [layout, colors.length, letter])
+  }, [layout, colors.length])
 
   useLayoutEffect(() => {
     ;[meshA.current, meshB.current].forEach((mesh, k) => {
@@ -156,51 +139,28 @@ function Gypsophila({ layout }: { layout: DomeLayout }) {
 
 /* ------------------------------------------------------------------ verpakking */
 
-/** Golvende folie/papier rond het boeket (draaiprofiel met geschulpte rand). */
-function useWrapGeometry(layout: DomeLayout, kind: 'folie' | 'basket'): BufferGeometry {
+/** Golvende folie/tule rond het boeket (draaiprofiel met geschulpte rand). */
+function useWrapGeometry(layout: DomeLayout): BufferGeometry {
   return useMemo(() => {
     const R = layout.radius
     const y = layout.edgeY
-    const pts =
-      kind === 'basket'
-        ? [new Vector2(0.01, y - 1.5), new Vector2(R * 0.85, y - 1.45), new Vector2(R + 0.35, y - 0.6), new Vector2(R + 0.5, y + 0.05)]
-        : [new Vector2(0.25, y - 2.8), new Vector2(R * 0.55, y - 1.6), new Vector2(R + 0.55, y - 0.35), new Vector2(R + 1.15, y + 0.3)]
+    const pts = [new Vector2(0.25, y - 2.8), new Vector2(R * 0.55, y - 1.6), new Vector2(R + 0.55, y - 0.35), new Vector2(R + 1.15, y + 0.3)]
     const g = new LatheGeometry(pts, 72)
-    if (kind === 'folie') {
-      const p = g.attributes.position
-      for (let i = 0; i < p.count; i++) {
-        const a = Math.atan2(p.getZ(i), p.getX(i))
-        const lift = Math.max(0, (p.getY(i) - (y - 1.6)) / 1.9)
-        const wave = 1 + 0.05 * Math.sin(a * 9) * lift
-        p.setXYZ(i, p.getX(i) * wave, p.getY(i) + 0.12 * Math.sin(a * 9 + 1) * lift, p.getZ(i) * wave)
-      }
-      g.computeVertexNormals()
+    const p = g.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const a = Math.atan2(p.getZ(i), p.getX(i))
+      const lift = Math.max(0, (p.getY(i) - (y - 1.6)) / 1.9)
+      const wave = 1 + 0.05 * Math.sin(a * 9) * lift
+      p.setXYZ(i, p.getX(i) * wave, p.getY(i) + 0.12 * Math.sin(a * 9 + 1) * lift, p.getZ(i) * wave)
     }
+    g.computeVertexNormals()
     return g
-  }, [layout, kind])
+  }, [layout])
 }
 
 function Wrap({ layout, finish }: { layout: DomeLayout; finish: FinishId }) {
-  const folie = useWrapGeometry(layout, 'folie')
-  const basket = useWrapGeometry(layout, 'basket')
+  const folie = useWrapGeometry(layout)
 
-  if (finish === 'basket') {
-    return (
-      <group>
-        <mesh geometry={basket}>
-          <meshStandardMaterial color="#9a7651" roughness={0.95} side={DoubleSide} />
-        </mesh>
-        <mesh position={[0, layout.edgeY + 0.05, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[layout.radius + 0.5, 0.09, 10, 72]} />
-          <meshStandardMaterial color="#7d5c3c" roughness={0.9} />
-        </mesh>
-        <mesh position={[0, layout.edgeY + 0.05, 0]}>
-          <torusGeometry args={[layout.radius + 0.5, 0.07, 10, 48, Math.PI]} />
-          <meshStandardMaterial color="#7d5c3c" roughness={0.9} />
-        </mesh>
-      </group>
-    )
-  }
   if (finish === 'gipskruid') {
     // Gipskruid-rand op witte tule (zoals hun ronde boeketten)
     return (
@@ -209,51 +169,11 @@ function Wrap({ layout, finish }: { layout: DomeLayout; finish: FinishId }) {
       </mesh>
     )
   }
-  const material =
-    finish === 'folie-zwart'
-      ? { color: '#141414', roughness: 0.45, opacity: 1 }
-      : finish === 'folie-wit'
-        ? { color: '#f7f3ec', roughness: 0.85, opacity: 1 }
-        : { color: '#ffffff', roughness: 0.15, opacity: 0.32 }
+  const material = finish === 'folie-zwart' ? { color: '#141414', roughness: 0.45 } : { color: '#f7f3ec', roughness: 0.85 }
   return (
-    <group>
-      <mesh geometry={folie}>
-        <meshStandardMaterial
-          color={material.color}
-          roughness={material.roughness}
-          transparent={material.opacity < 1}
-          opacity={material.opacity}
-          side={DoubleSide}
-          depthWrite={material.opacity === 1}
-        />
-      </mesh>
-      {finish === 'folie-parels' && <Pearls layout={layout} />}
-    </group>
-  )
-}
-
-const pearlGeometry = new IcosahedronGeometry(0.075, 2)
-
-function Pearls({ layout }: { layout: DomeLayout }) {
-  const ref = useRef<InstancedMesh>(null)
-  const count = Math.round(26 * (layout.radius + 1))
-  useLayoutEffect(() => {
-    const mesh = ref.current
-    if (!mesh) return
-    const m = new Matrix4()
-    const rnd = seeded(5)
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2
-      const r = layout.radius + 0.2 + rnd() * 0.5
-      m.makeTranslation(Math.cos(a) * r, layout.edgeY + 0.02 + rnd() * 0.12, Math.sin(a) * r)
-      mesh.setMatrixAt(i, m)
-    }
-    mesh.instanceMatrix.needsUpdate = true
-  }, [layout, count])
-  return (
-    <instancedMesh key={count} ref={ref} args={[pearlGeometry, undefined, count]}>
-      <meshStandardMaterial color="#fffdf8" roughness={0.12} metalness={0.15} />
-    </instancedMesh>
+    <mesh geometry={folie}>
+      <meshStandardMaterial color={material.color} roughness={material.roughness} side={DoubleSide} />
+    </mesh>
   )
 }
 
@@ -295,9 +215,25 @@ function CameraRig({ radius }: { radius: number }) {
 
 /* ------------------------------------------------------------------ scene */
 
-export default function BouquetScene({ count, colors, finish, letter, autoRotate, interactive, active }: BouquetSceneProps) {
+export default function BouquetScene({
+  count,
+  colors,
+  finish,
+  letter,
+  names,
+  date,
+  ribbon,
+  ribbonColor,
+  ribbonInk,
+  autoRotate,
+  interactive,
+  active,
+}: BouquetSceneProps) {
   const layout = useMemo(() => domeLayout(count), [count])
   const shadow = useShadowTexture()
+  const fontsReady = useFontsReady()
+  const hasVeil = !!(names || date)
+  const slots = personalisationSlots({ letter: !!letter, veil: hasVeil, ribbon: !!ribbon })
 
   useEffect(() => () => shadow.dispose(), [shadow])
 
@@ -315,10 +251,13 @@ export default function BouquetScene({ count, colors, finish, letter, autoRotate
       <directionalLight position={[-6, 4, -3]} intensity={0.55} color="#ffe6ea" />
 
       <group position={[0, 0, 0]}>
-        <Roses layout={layout} colors={colors} letter={letter} />
+        <Roses layout={layout} colors={colors} />
+        {letter && <FlowerLetter layout={layout} letter={letter} slot={slots.letter} fontsReady={fontsReady} />}
+        {ribbon && <Ribbon layout={layout} text={ribbon} color={ribbonColor} ink={ribbonInk} slot={slots.ribbon} fontsReady={fontsReady} />}
+        {hasVeil && <Veil layout={layout} names={names} date={date} slot={slots.veil} fontsReady={fontsReady} />}
         {finish === 'gipskruid' && <Gypsophila layout={layout} />}
         <Wrap layout={layout} finish={finish} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, layout.edgeY - (finish === 'basket' ? 1.52 : 2.85), 0]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, layout.edgeY - 2.85, 0]}>
           <planeGeometry args={[layout.radius * 3.4 + 3, layout.radius * 3.4 + 3]} />
           <meshBasicMaterial map={shadow} transparent depthWrite={false} />
         </mesh>

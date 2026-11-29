@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addressSchema, bouquetSchema, colorsSchema, DEFAULT_BOUQUET, draftBouquetSchema, personalisationSchema } from './bouquet'
+import { addressSchema, bouquetSchema, colorsSchema, DEFAULT_BOUQUET, draftBouquetSchema, personalisationSchema, ribbonStyle } from './bouquet'
 
 const parseP = (p: unknown) => personalisationSchema.safeParse(p)
 const address = { recipientName: 'Sofie Peeters', street: 'Meir 1', postalCode: '2000', city: 'Antwerpen' }
@@ -42,22 +42,42 @@ describe('kleuren (maximaal 2)', () => {
   })
 })
 
-describe('letter in rozen', () => {
+describe('bloemenletter', () => {
   const withLetter = (count: number, colors: string[]) =>
     draftBouquetSchema.safeParse({ ...DEFAULT_BOUQUET, count, colors, personalisation: { letter: 'S' } })
 
-  it('kan vanaf 50 rozen met twee kleuren', () => {
-    expect(withLetter(50, ['rood', 'wit']).success).toBe(true)
+  it('kan vanaf 50 rozen, met één of twee kleuren (de letter is van gipskruid)', () => {
+    expect(withLetter(50, ['rood']).success).toBe(true)
     expect(withLetter(150, ['wit', 'rood']).success).toBe(true)
   })
   it('niet onder 50 rozen', () => {
-    const r = withLetter(40, ['rood', 'wit'])
+    const r = withLetter(40, ['rood'])
     expect(r.success).toBe(false)
-    expect(r.error?.issues[0]?.message).toBe('Een letter in rozen kan vanaf 50 rozen.')
+    expect(r.error?.issues[0]?.message).toBe('Een bloemenletter kan vanaf 50 rozen.')
   })
-  it('vraagt een tweede kleur voor de letter', () => {
-    const r = withLetter(50, ['rood'])
-    expect(r.error?.issues[0]?.message).toBe('Kies een tweede kleur voor de letter.')
+})
+
+describe('lint', () => {
+  const r = (p: object) => personalisationSchema.safeParse({ ribbon: 'Hallo', ...p })
+
+  it('standaard wit lint met gouden tekst', () => {
+    expect(r({}).success).toBe(true)
+    expect(ribbonStyle({})).toEqual({ color: 'wit', ink: 'goud' })
+  })
+  it('accepteert wit of zwart lint met goud, wit of zwart tekst, behalve dezelfde kleur', () => {
+    expect(r({ ribbonColor: 'zwart', ribbonInk: 'wit' }).success).toBe(true)
+    expect(r({ ribbonColor: 'zwart', ribbonInk: 'goud' }).success).toBe(true)
+    expect(r({ ribbonColor: 'wit', ribbonInk: 'zwart' }).success).toBe(true)
+  })
+  it('weigert tekst in dezelfde kleur als het lint (onleesbaar)', () => {
+    expect(r({ ribbonColor: 'wit', ribbonInk: 'wit' }).success).toBe(false)
+    expect(r({ ribbonColor: 'zwart', ribbonInk: 'zwart' }).success).toBe(false)
+    // standaardlint is wit: witte tekst zonder lintkleur is dus ook onleesbaar
+    expect(r({ ribbonInk: 'wit' }).error?.issues[0]?.message).toBe('Kies een andere tekstkleur dan de kleur van het lint.')
+  })
+  it('weigert onbekende kleuren', () => {
+    expect(r({ ribbonColor: 'rood' }).success).toBe(false)
+    expect(r({ ribbonInk: 'zilver' }).success).toBe(false)
   })
 })
 

@@ -6,8 +6,6 @@ const SHORT: Record<FinishId, string> = {
   gipskruid: 'Gipskruid-rand',
   'folie-wit': 'Folie wit',
   'folie-zwart': 'Folie zwart',
-  'folie-parels': 'Met parels',
-  basket: 'Basket',
 }
 
 export function FinishStep() {
@@ -25,8 +23,6 @@ export function FinishStep() {
         {finish === 'gipskruid' && 'Een wolk gipskruid rond de rozen, op witte tule.'}
         {finish === 'folie-wit' && 'Ingepakt in zachte witte folie.'}
         {finish === 'folie-zwart' && 'Ingepakt in diepzwarte folie. Rood komt nooit beter uit.'}
-        {finish === 'folie-parels' && 'Doorschijnende folie, afgewerkt met parels.'}
-        {finish === 'basket' && 'Gebonden in een gevlochten mand.'}
       </p>
     </>
   )

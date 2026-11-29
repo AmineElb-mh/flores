@@ -2,7 +2,8 @@ import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode 
 import { RoseCluster } from '@/components/roses/RoseCluster'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { cn } from '@/lib/utils'
-import type { DraftBouquet } from '@/shared/bouquet'
+import { ribbonStyle, type DraftBouquet } from '@/shared/bouquet'
+import { LETTER_MIN_ROSES } from '@/shared/catalog'
 
 const BouquetScene = lazy(() => import('./three/BouquetScene'))
 
@@ -57,8 +58,20 @@ export function BouquetPreview({ bouquet, className }: { bouquet: DraftBouquet; 
   }, [])
 
   const { count, colors, finish, personalisation: p } = bouquet
-  const letter = p.letter && colors.length === 2 && count >= 50 ? p.letter : undefined
-  const fallback = <RoseCluster count={count} colors={colors} gypsophila={finish === 'gipskruid'} className="mx-auto w-[78%]" />
+  const letter = p.letter && count >= LETTER_MIN_ROSES ? p.letter : undefined
+  const style = ribbonStyle(p)
+  // 2D-terugval (zonder WebGL): rozen met de teksten er platgelegd overheen
+  const fallback = (
+    <div className="relative mx-auto w-[78%]">
+      <RoseCluster count={count} colors={colors} gypsophila={finish === 'gipskruid'} />
+      {(p.names || p.date || p.ribbon) && (
+        <div className="pointer-events-none absolute inset-x-0 top-[34%] text-center font-script text-white [text-shadow:0_1px_12px_rgba(60,0,10,.55)]">
+          {p.names && <p className="text-[clamp(1.5rem,3.6vw,2.5rem)] leading-tight">{p.names}</p>}
+          {p.date && <p className="text-[clamp(1.1rem,2.2vw,1.6rem)]">{p.date}</p>}
+        </div>
+      )}
+    </div>
+  )
 
   return (
     <div ref={ref} className={cn('relative', className)}>
@@ -72,6 +85,11 @@ export function BouquetPreview({ bouquet, className }: { bouquet: DraftBouquet; 
                   colors={colors}
                   finish={finish}
                   letter={letter}
+                  names={p.names}
+                  date={p.date}
+                  ribbon={p.ribbon}
+                  ribbonColor={style.color}
+                  ribbonInk={style.ink}
                   autoRotate={!reduced}
                   interactive={!coarse}
                   active={inView}
@@ -84,18 +102,11 @@ export function BouquetPreview({ bouquet, className }: { bouquet: DraftBouquet; 
         )}
       </div>
 
-      {/* Naam + datum in script over het boeket, zoals hun bedrukte tule */}
-      {(p.names || p.date) && (
-        <div className="pointer-events-none absolute inset-x-0 top-[40%] text-center font-script text-white [text-shadow:0_1px_12px_rgba(60,0,10,.55)]">
-          {p.names && <p className="text-[clamp(1.75rem,4.2vw,3rem)] leading-tight">{p.names}</p>}
-          {p.date && <p className="mt-1 text-[clamp(1.25rem,2.6vw,2rem)]">{p.date}</p>}
-        </div>
-      )}
-
       <p className="sr-only" aria-live="polite">
         Voorbeeld: {count} rozen in {colors.join(' en ')}
-        {letter ? `, met de letter ${letter}` : ''}
-        {p.names ? `, met de namen ${p.names}` : ''}.
+        {letter ? `, met de bloemenletter ${letter}` : ''}
+        {p.names ? `, met de namen ${p.names} op een doorzichtige sluier` : ''}
+        {p.ribbon ? `, met een ${style.color} lint met de tekst ${p.ribbon}` : ''}.
       </p>
     </div>
   )

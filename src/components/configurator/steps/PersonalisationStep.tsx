@@ -5,23 +5,52 @@ import type { z } from 'zod'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { formatEuro } from '@/lib/format'
-import { personalisationSchema } from '@/shared/bouquet'
-import { LETTER_MIN_ROSES, PERSONALISATION_PRICES } from '@/shared/catalog'
+import { personalisationSchema, ribbonStyle } from '@/shared/bouquet'
+import {
+  DEFAULT_RIBBON_INK,
+  LETTER_MIN_ROSES,
+  PERSONALISATION_PRICES,
+  RIBBON_COLORS,
+  RIBBON_INKS,
+  type RibbonColor,
+  type RibbonInk,
+} from '@/shared/catalog'
 import { useBouquetStore } from '@/stores/bouquetStore'
 import type { Issues } from '../steps'
-import { FieldError, PillToggle } from '../ui/Pills'
+import { FieldError, PillRadio, PillToggle } from '../ui/Pills'
 
 type FormIn = z.input<typeof personalisationSchema>
 type Key = 'letter' | 'names' | 'ribbon'
 
 const clean = (v?: string) => (v?.trim() ? v.trim() : undefined)
 
-/** Live lintpreview — zoals in het design: wit paneel, terracotta lijnen, script in rozenrood. */
-function RibbonPreview({ text }: { text?: string }) {
+const INK_STYLE: Record<RibbonInk, React.CSSProperties> = {
+  goud: {
+    backgroundImage: 'linear-gradient(180deg, #a87a22 0%, #e9cd7a 50%, #a87a22 100%)',
+    WebkitBackgroundClip: 'text',
+    backgroundClip: 'text',
+    color: 'transparent',
+  },
+  wit: { color: '#f6f3ec' },
+  zwart: { color: '#141414' },
+}
+
+/**
+ * Live lintpreview: het lint in de gekozen kleur met de gekozen tekstkleur, over een bed van rozen
+ * (zo ligt het ook op het boeket; een wit lint zou op een witte achtergrond onzichtbaar zijn).
+ */
+function RibbonPreview({ text, color, ink }: { text?: string; color: RibbonColor; ink: RibbonInk }) {
   return (
-    <div className="rounded-panel bg-white px-5 py-3 shadow-panel lg:px-[30px]">
-      <div className="border-y border-terracotta px-3 py-2 text-center font-script" aria-hidden="true">
-        <span className={text ? 'text-[clamp(1.75rem,4vw,2.5rem)] leading-tight text-rose-700' : 'text-3xl text-ink-muted/60'}>
+    <div
+      className="overflow-hidden rounded-panel px-0 py-4 shadow-panel"
+      style={{ backgroundImage: 'radial-gradient(circle at 30% 30%, #a8112a 0 25%, #8b0a1a 26% 60%, #6e0713 61%)' }}
+      aria-hidden="true"
+    >
+      <div
+        className="-rotate-2 px-3 py-2 text-center font-script shadow-md"
+        style={{ backgroundColor: color === 'wit' ? '#f7f4ee' : '#141414' }}
+      >
+        <span className="text-[clamp(1.75rem,4vw,2.5rem)] leading-tight" style={INK_STYLE[ink]}>
           {text || 'Voor altijd ja, Sofie'}
         </span>
       </div>
@@ -33,6 +62,7 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
   const p = useBouquetStore((s) => s.bouquet.personalisation)
   const count = useBouquetStore((s) => s.bouquet.count)
   const setPersonalisation = useBouquetStore((s) => s.setPersonalisation)
+  const style = ribbonStyle(p)
   const [open, setOpen] = useState<Record<Key, boolean>>({ letter: !!p.letter, names: !!(p.names || p.date), ribbon: !!p.ribbon })
 
   const form = useForm<FormIn>({
@@ -64,6 +94,7 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
         setValue('names', '')
         setValue('date', '')
       } else setValue(key, '')
+      if (key === 'ribbon') setPersonalisation({ ribbonColor: undefined, ribbonInk: undefined })
     }
   }
 
@@ -79,7 +110,7 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
           disabled={letterBlocked && !open.letter}
           describedBy={letterBlocked ? 'letter-uitleg' : undefined}
         >
-          Letter in rozen
+          Bloemenletter
         </PillToggle>
         <PillToggle pressed={open.names} onPressedChange={(on) => toggle('names', on)}>
           Naam + datum
@@ -90,7 +121,7 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
       </div>
       {letterBlocked && (
         <p id="letter-uitleg" className="mt-3 text-label text-ink-muted">
-          Letter in rozen kan vanaf {LETTER_MIN_ROSES} rozen.
+          Een bloemenletter kan vanaf {LETTER_MIN_ROSES} rozen.
         </p>
       )}
 
@@ -110,7 +141,7 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
               {...register('letter')}
             />
             <FieldError id="p-letter-err">{err('letter')}</FieldError>
-            <p className="mt-2 text-label text-ink-muted">Gevormd met rozen in je tweede kleur.</p>
+            <p className="mt-2 text-label text-ink-muted">Een letter van witte gipskruid-bloemetjes, gelegd op je boeket.</p>
           </div>
         )}
 
@@ -143,7 +174,7 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
               />
               <FieldError id="p-date-err">{err('date')}</FieldError>
             </div>
-            <p className="text-label text-ink-muted sm:col-span-2">In sierlijk schrift op het boeket. Kijk maar in het voorbeeld.</p>
+            <p className="text-label text-ink-muted sm:col-span-2">In sierlijk schrift op een doorzichtige sluier over het boeket.</p>
           </div>
         )}
 
@@ -167,8 +198,36 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
                 {(ribbon ?? '').length}/40
               </span>
             </div>
-            <div className="mt-4">
-              <RibbonPreview text={clean(ribbon)} />
+            <div className="mt-4 grid gap-3">
+              <PillRadio
+                label="Kleur van het lint"
+                value={style.color}
+                onChange={(c) =>
+                  setPersonalisation({
+                    ribbonColor: c,
+                    // Tekst in dezelfde kleur als het lint is onleesbaar: dan terug naar goud
+                    ribbonInk: style.ink === c ? DEFAULT_RIBBON_INK : style.ink,
+                  })
+                }
+                options={(Object.keys(RIBBON_COLORS) as RibbonColor[]).map((c) => ({
+                  value: c,
+                  label: `Lint ${RIBBON_COLORS[c].label.toLowerCase()}`,
+                }))}
+                itemClassName={() => 'min-h-11 px-4 py-2 lg:px-5 lg:py-2.5'}
+              />
+              <PillRadio
+                label="Kleur van de tekst"
+                value={style.ink}
+                onChange={(ribbonInk) => setPersonalisation({ ribbonInk })}
+                options={(Object.keys(RIBBON_INKS) as RibbonInk[]).map((k) => ({
+                  value: k,
+                  label: `Tekst ${RIBBON_INKS[k].label.toLowerCase()}`,
+                  disabled: k === style.color,
+                  ariaLabel: k === style.color ? `Tekst ${RIBBON_INKS[k].label.toLowerCase()}, niet leesbaar op dit lint` : undefined,
+                }))}
+                itemClassName={() => 'min-h-11 px-4 py-2 lg:px-5 lg:py-2.5'}
+              />
+              <RibbonPreview text={clean(ribbon)} color={style.color} ink={style.ink} />
             </div>
           </div>
         )}

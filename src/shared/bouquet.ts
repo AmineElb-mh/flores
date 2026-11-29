@@ -7,7 +7,21 @@
  * Tijdsgebonden regels (datum, tijdslot) staan in delivery.ts → checkTiming(…, now).
  */
 import { z } from 'zod'
-import { COLORS, DELIVERY, EXTRAS, FINISHES, keysOf, LETTER_MIN_ROSES, MAX_COLORS, ROSE_COUNTS, type ExtraId } from './catalog'
+import {
+  COLORS,
+  DEFAULT_RIBBON_COLOR,
+  DEFAULT_RIBBON_INK,
+  DELIVERY,
+  EXTRAS,
+  FINISHES,
+  keysOf,
+  LETTER_MIN_ROSES,
+  MAX_COLORS,
+  RIBBON_COLORS,
+  RIBBON_INKS,
+  ROSE_COUNTS,
+  type ExtraId,
+} from './catalog'
 import { isDeliverablePostcode, isValidISODate, SLOT_IDS, SLOTS } from './delivery'
 
 /** Tekst die op een lint of in script gedrukt kan worden: letters, cijfers, spaties, gangbare leestekens, ♥. */
@@ -24,7 +38,7 @@ const optionalText = (max: number, label: string) =>
     .optional()
 
 export const personalisationSchema = z.object({
-  /** Eén hoofdletter, gevormd met rozen in de tweede kleur. */
+  /** Eén hoofdletter, gevormd met gipskruid-bloemetjes op het boeket (bloemenletter). */
   letter: z
     .string()
     .trim()
@@ -32,12 +46,26 @@ export const personalisationSchema = z.object({
     .regex(/^[A-Z]?$/, { error: 'Kies één letter (A–Z).' })
     .transform((v) => (v ? v : undefined))
     .optional(),
-  /** Namen in script, bv. "Jakub & Narjiss". */
+  /** Namen in script op een doorzichtig doek (sluier) over het boeket, bv. "Jakub & Narjiss". */
   names: optionalText(40, 'De namen'),
   /** Datum in script, vrij formaat zoals op hun boeketten (bv. 28.11.2026). */
   date: optionalText(20, 'De datum'),
   /** Tekst op het lint. */
   ribbon: optionalText(40, 'De linttekst'),
+  /** Wit of zwart lint (standaard wit). */
+  ribbonColor: z.enum(keysOf(RIBBON_COLORS)).optional(),
+  /** Goud, wit of zwart letters op het lint (standaard goud). */
+  ribbonInk: z.enum(keysOf(RIBBON_INKS)).optional(),
+}).superRefine((p, ctx) => {
+  // Tekst in dezelfde kleur als het lint is onleesbaar
+  if (p.ribbon && (p.ribbonInk ?? DEFAULT_RIBBON_INK) === (p.ribbonColor ?? DEFAULT_RIBBON_COLOR))
+    ctx.addIssue({ code: 'custom', path: ['ribbonInk'], message: 'Kies een andere tekstkleur dan de kleur van het lint.' })
+})
+
+/** Opmaak van het lint met standaardwaarden. */
+export const ribbonStyle = (p: { ribbonColor?: keyof typeof RIBBON_COLORS; ribbonInk?: keyof typeof RIBBON_INKS }) => ({
+  color: p.ribbonColor ?? DEFAULT_RIBBON_COLOR,
+  ink: p.ribbonInk ?? DEFAULT_RIBBON_INK,
 })
 
 export const extrasSchema = z
@@ -70,14 +98,10 @@ const coreShape = {
 
 type CoreLike = { count: number; colors: string[]; personalisation: { letter?: string } }
 
-/** Regels tussen velden: letter vanaf 50 rozen en in een tweede kleur. */
+/** Regels tussen velden: een bloemenletter past pas vanaf een bepaald aantal rozen. */
 function coreRules(b: CoreLike, ctx: z.RefinementCtx) {
-  if (b.personalisation.letter) {
-    if (b.count < LETTER_MIN_ROSES)
-      ctx.addIssue({ code: 'custom', path: ['personalisation', 'letter'], message: `Een letter in rozen kan vanaf ${LETTER_MIN_ROSES} rozen.` })
-    if (b.colors.length < 2)
-      ctx.addIssue({ code: 'custom', path: ['colors'], message: 'Kies een tweede kleur voor de letter.' })
-  }
+  if (b.personalisation.letter && b.count < LETTER_MIN_ROSES)
+    ctx.addIssue({ code: 'custom', path: ['personalisation', 'letter'], message: `Een bloemenletter kan vanaf ${LETTER_MIN_ROSES} rozen.` })
 }
 
 /* ------------------------------------------------------------------ levering */
@@ -140,12 +164,12 @@ export type DraftBouquet = z.output<typeof draftBouquetSchema>
 export type Bouquet = z.output<typeof bouquetSchema>
 export type BouquetInput = z.input<typeof bouquetSchema>
 
-/** Startwaarden (design: 30 rozen, rood, gipskruid-rand, bezorgen). */
+/** Startwaarden: 30 rozen, rood, gipskruid-rand en afhalen (bezorging, € 10, kiest de klant pas in de laatste stap). */
 export const DEFAULT_BOUQUET: DraftBouquet = {
   count: 30,
   colors: ['rood'],
   finish: 'gipskruid',
   personalisation: {},
   extras: [],
-  delivery: { method: 'bezorgen', address: { ...EMPTY_ADDRESS } },
+  delivery: { method: 'afhalen', address: { ...EMPTY_ADDRESS } },
 }

@@ -28,16 +28,13 @@ export function stepIssues(step: StepId, b: DraftBouquet, now: Date): Issues {
       return {}
     case 'kleur': {
       const r = colorsSchema.safeParse(b.colors)
-      if (!r.success) return { colors: r.error.issues[0].message }
-      if (b.personalisation.letter && b.colors.length < 2) return { colors: 'Kies een tweede kleur voor de letter in rozen.' }
-      return {}
+      return r.success ? {} : { colors: r.error.issues[0].message }
     }
     case 'personalisatie': {
       const r = personalisationSchema.safeParse(b.personalisation)
       const out: Issues = r.success ? {} : fromZod(r.error.issues)
       if (b.personalisation.letter) {
-        if (b.count < LETTER_MIN_ROSES) out.letter ??= `Een letter in rozen kan vanaf ${LETTER_MIN_ROSES} rozen. Kies in stap 01 een groter boeket.`
-        else if (b.colors.length < 2) out.letter ??= 'De letter krijgt een tweede kleur. Kies die in stap 02.'
+        if (b.count < LETTER_MIN_ROSES) out.letter ??= `Een bloemenletter kan vanaf ${LETTER_MIN_ROSES} rozen. Kies in stap 01 een groter boeket.`
       }
       return out
     }

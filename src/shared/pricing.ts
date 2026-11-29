@@ -37,7 +37,7 @@ export function priceBouquet(b: Pricable): Quote {
   ]
 
   const p = b.personalisation
-  if (p.letter) lines.push({ id: 'letter', label: `Letter ‘${p.letter}’ in rozen`, amount: PERSONALISATION_PRICES.letter })
+  if (p.letter) lines.push({ id: 'letter', label: `Bloemenletter ‘${p.letter}’`, amount: PERSONALISATION_PRICES.letter })
   if (p.names || p.date) lines.push({ id: 'naam-datum', label: 'Naam + datum', amount: PERSONALISATION_PRICES.names })
   if (p.ribbon) lines.push({ id: 'lint', label: 'Lint met tekst', amount: PERSONALISATION_PRICES.ribbon })
 
