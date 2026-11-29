@@ -57,6 +57,18 @@
     ],
     "color": "#680808"
   },
+  "hero-sluier": {
+    "path": "/assets/social/photos/hero-sluier",
+    "width": 2880,
+    "height": 3840,
+    "widths": [
+      480,
+      768,
+      1080,
+      1600
+    ],
+    "color": "#282818"
+  },
   "kegelboeket-salon": {
     "path": "/assets/social/photos/kegelboeket-salon",
     "width": 1080,

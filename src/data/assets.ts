@@ -72,6 +72,10 @@ const photoMeta: Record<string, Pick<Photo, 'alt' | 'people' | 'credit'>> = {
     alt: 'Een enorm boeket van 150 roze rozen met een rand van gipskruid en een hoofdletter S met een hartje van gipskruid, in wit papier door een straat',
     people: 'Persoon half in beeld, zonder gezicht',
   },
+  'hero-sluier': {
+    alt: 'Een hand in een bordeauxrode handschoen rust op een rond boeket rode rozen onder een doorzichtige tule sluier, met een rand van gipskruid en de tekst “Will you complete my deen?”',
+    people: 'Alleen een hand met handschoen en een mouw (geen gezicht)',
+  },
   'rozen-10': {
     alt: 'Boeket van 10 rode rozen met witte gipskruid-trosjes in zwart-grijs verpakkingspapier, met een FLORES.-label',
     people: 'Persoon half in beeld, zonder gezicht',
@@ -164,7 +168,7 @@ const tiktok = (id: string, title: string, caption: string, tone: 'blush' | 'ros
 const roses = (n: number): Media => ({ kind: 'illustration', roses: n })
 
 export const roles = {
-  hero: photo('aanzoek-deen'),
+  hero: photo('hero-sluier'),
   flowerbar: photo('popup-salon'),
 
   // Collectie: een foto per aantal rozen (aan te leveren), tot dan de SVG-roos.

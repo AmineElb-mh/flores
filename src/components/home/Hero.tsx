@@ -78,7 +78,7 @@ export function Hero() {
                 sizes="(min-width: 1024px) 24vw, 70vw"
                 aspect="3/4"
                 priority
-                focus="60% 40%"
+                focus="50% 50%"
                 className="rounded-card shadow-float"
               />
             </Float>
