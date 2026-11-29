@@ -10,7 +10,7 @@ export default function CartPage() {
       <Seo title="Winkelwagen" path="/winkelwagen" />
       <PageIntro title="Jouw wagen">
         <p>Nog leeg. Elk groot verhaal begint met één roos.</p>
-        <Link to="/configurator" className={`${buttonVariants()} mt-8`}>
+        <Link to="/configurator" className={buttonVariants({ className: 'mt-8' })}>
           Stel jouw boeket samen.
         </Link>
       </PageIntro>

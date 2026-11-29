@@ -114,13 +114,12 @@ export const roles = {
   'social-video-1': placeholder('Video 1', 'blush'),
   'social-video-2': placeholder('Video 2', 'rose'),
   'social-video-3': placeholder('Video 3', 'terracotta'),
+  // Zonder hero- en salonfoto, die staan al elders op de homepage
   'social-grid': [
     photo('boeket-namen-datum'),
-    photo('kegelboeket-salon'),
     photo('bruiloft-henna'),
+    photo('kegelboeket-salon'),
     photo('basket-roze-lelies'),
-    photo('popup-salon'),
-    photo('aanzoek-deen'),
   ],
 
   // Configurator: voorbeeld van personalisatie met naam + datum

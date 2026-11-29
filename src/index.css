@@ -229,12 +229,59 @@
       var(--blush-400) 61%
     );
   }
+  .rose-white {
+    background: radial-gradient(
+      circle at 38% 34%,
+      #ffffff 0 12%,
+      #f7f2ea 13% 40%,
+      #e9e1d4 41% 60%,
+      #f7f2ea 61%
+    );
+    box-shadow: 0 10px 24px rgba(60, 40, 20, 0.18);
+  }
   .gypsophila {
     border-radius: 50%;
     background:
       radial-gradient(circle, #fff 0 25%, transparent 26%) 0 0 / 9px 9px,
       var(--gypsophila);
     opacity: 0.95;
+  }
+}
+
+/*
+ * Compositie-canvas: elementen worden geplaatst in designpixels (zoals in de export)
+ * en omgerekend naar procenten van het canvas. Mobiel (390px-canvas) en desktop (1440px-canvas)
+ * hebben elk eigen coördinaten. Zie src/components/canvas/Canvas.tsx.
+ */
+@layer components {
+  .canvas {
+    position: relative;
+    aspect-ratio: var(--mW) / var(--mH);
+  }
+  .placed {
+    position: absolute;
+    left: calc(var(--mx) / var(--mW) * 100%);
+    top: calc(var(--my) / var(--mH) * 100%);
+    width: calc(var(--mw) / var(--mW) * 100%);
+  }
+  .placed[data-only="desktop"] {
+    display: none;
+  }
+  @media (width >= 64rem) {
+    .canvas {
+      aspect-ratio: var(--dW) / var(--dH);
+    }
+    .placed {
+      left: calc(var(--dx) / var(--dW) * 100%);
+      top: calc(var(--dy) / var(--dH) * 100%);
+      width: calc(var(--dw) / var(--dW) * 100%);
+    }
+    .placed[data-only="desktop"] {
+      display: block;
+    }
+    .placed[data-only="mobile"] {
+      display: none;
+    }
   }
 }
 

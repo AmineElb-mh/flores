@@ -1,4 +1,4 @@
-import { cn } from 'cn'
+import { cn } from '@/lib/utils'
 
 /** De FLORES.-punt — terugkerend grafisch element. Standaard rozenrood. */
 export function Dot({ className }: { className?: string }) {
