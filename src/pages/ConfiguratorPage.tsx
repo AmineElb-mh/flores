@@ -43,6 +43,7 @@ export default function ConfiguratorPage() {
   const [showErrors, setShowErrors] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const stepsRef = useRef<HTMLOListElement>(null)
   const firstRender = useRef(true)
 
   const current: StepId = STEPS[step].id
@@ -66,6 +67,13 @@ export default function ConfiguratorPage() {
     headingRef.current?.focus({ preventScroll: true })
     scrollerRef.current?.scrollTo({ top: 0 })
   }, [step])
+
+  // Op smalle schermen scrolt de stappenbalk: houd de actieve stap in beeld
+  useEffect(() => {
+    stepsRef.current
+      ?.querySelector('[aria-current="step"]')
+      ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+  }, [step, reduced])
 
   const goTo = (i: number) => {
     setStep(i)
@@ -133,10 +141,14 @@ export default function ConfiguratorPage() {
 
           <div className="flex min-h-0 min-w-0 flex-col lg:order-1">
             <nav aria-label="Stappen" className="shrink-0">
-              {/* Alle stappen passen altijd naast elkaar (geen scroll): nummers, op brede schermen ook de titels */}
-              <ol className="flex items-center justify-between">
+              {/* Alle titels zijn altijd zichtbaar. Brede schermen: alles in één rij. Smaller: de rij scrolt
+                  (met zachte randen) en de actieve stap staat steeds in het midden. */}
+              <ol
+                ref={stepsRef}
+                className="-mx-4 flex items-center gap-1 overflow-x-auto px-4 min-[1340px]:gap-0 [mask-image:linear-gradient(to_right,transparent,#000_14px,#000_calc(100%-14px),transparent)] [scrollbar-width:none] min-[1340px]:mx-0 min-[1340px]:justify-between min-[1340px]:overflow-visible min-[1340px]:px-0 min-[1340px]:[mask-image:none]"
+              >
                 {STEPS.map((s, i) => (
-                  <li key={s.id} className="min-w-0">
+                  <li key={s.id} className="shrink-0">
                     <button
                       type="button"
                       onClick={() => goTo(i)}
@@ -144,12 +156,12 @@ export default function ConfiguratorPage() {
                       aria-label={`Stap ${i + 1}: ${s.title}`}
                       aria-current={i === step ? 'step' : undefined}
                       className={cn(
-                        'flex items-center gap-1 rounded-full px-2.5 py-2 text-[11px] tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,transform] duration-200 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40 min-[1340px]:gap-1.5 min-[1340px]:text-[11.5px]',
-                        i === step ? 'bg-ink text-cream' : 'hover:bg-gypsophila',
+                        'flex items-center gap-1.5 rounded-full px-3 py-2 text-[11.5px] min-[1340px]:px-2.5 tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,transform] duration-200 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-50',
+                        i === step ? 'bg-ink text-cream' : 'text-ink hover:bg-gypsophila',
                       )}
                     >
                       <span className="font-display text-sm normal-case">{pad(i + 1)}.</span>
-                      <span className={cn(i !== step && 'hidden min-[1340px]:inline')}>{s.title}</span>
+                      <span>{s.title}</span>
                     </button>
                   </li>
                 ))}

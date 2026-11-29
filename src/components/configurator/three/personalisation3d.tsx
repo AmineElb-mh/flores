@@ -213,7 +213,7 @@ export function Veil({
 
 /* ------------------------------------------------------------------ lint */
 
-const RIBBON_FILL: Record<RibbonColor, string> = { wit: '#f7f4ee', zwart: '#141414' }
+const RIBBON_FILL: Record<RibbonColor, string> = { wit: '#f7f4ee', zwart: '#141414', roze: '#f2b8c6' }
 
 export function Ribbon({
   layout,
@@ -256,7 +256,7 @@ export function Ribbon({
       ctx.fillStyle = RIBBON_FILL[color]
       ctx.fillRect(0, 0, w, h)
       // Fijne satijnrand
-      ctx.fillStyle = color === 'wit' ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.1)'
+      ctx.fillStyle = color === 'zwart' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.07)'
       ctx.fillRect(0, 0, w, 3)
       ctx.fillRect(0, h - 3, w, 3)
 

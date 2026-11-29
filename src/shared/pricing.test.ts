@@ -29,10 +29,12 @@ describe('priceBouquet', () => {
     expect(DELIVERY.bezorgen.price).toBe(1000)
   })
 
-  it('rekent € 5 voor tekst op lint; bloemenletter en naam + datum zijn inbegrepen', () => {
+  it('rekent € 5 voor elke personalisatie: bloemenletter, naam + datum of lint', () => {
     const base = priceBouquet(pickup).total
+    expect(priceBouquet({ ...pickup, personalisation: { letter: 'S' } }).total).toBe(base + 500)
+    expect(priceBouquet({ ...pickup, personalisation: { names: 'Jakub & Narjiss', date: '28.11.2026' } }).total).toBe(base + 500)
+    expect(priceBouquet({ ...pickup, personalisation: { date: '28.11.2026' } }).total).toBe(base + 500) // naam + datum = één regel
     expect(priceBouquet({ ...pickup, personalisation: { ribbon: 'Voor altijd ja, Sofie' } }).total).toBe(base + 500)
-    expect(priceBouquet({ ...pickup, personalisation: { letter: 'S', names: 'Jakub & Narjiss', date: '28.11.2026' } }).total).toBe(base)
   })
 
   it('vermenigvuldigt extra’s met het aantal', () => {
@@ -47,12 +49,12 @@ describe('priceBouquet', () => {
       count: 150,
       colors: ['rood', 'wit'],
       finish: 'folie-zwart',
-      personalisation: { letter: 'A', names: 'A & B', ribbon: 'Ja!' },
+      personalisation: { ribbon: 'Ja!' },
       extras: [{ id: 'chocolade-mand-large', qty: 1 }, { id: 'macarons-10', qty: 2 }],
     })
     expect(q.total).toBe(q.lines.reduce((s, l) => s + l.amount, 0))
     expect(Number.isInteger(q.total)).toBe(true)
-    expect(q.total).toBe(24000 + 0 + 500 + 12000 + 5000) // afhalen: geen bezorging
+    expect(q.total).toBe(24000 + 0 + 500 + 12000 + 5000) // lint € 5, afhalen: geen bezorging
   })
 
   it('noemt beide kleuren in de rozenregel', () => {
@@ -74,6 +76,7 @@ describe('priceBouquet', () => {
 
   it('lintkleur en tekstkleur kosten niets extra', () => {
     const plain = priceBouquet({ ...pickup, personalisation: { ribbon: 'Hallo' } }).total
+    expect(priceBouquet({ ...pickup, personalisation: { ribbon: 'Hallo', ribbonColor: 'roze', ribbonInk: 'goud' } }).total).toBe(plain)
     expect(priceBouquet({ ...pickup, personalisation: { ribbon: 'Hallo', ribbonColor: 'zwart', ribbonInk: 'wit' } }).total).toBe(plain)
   })
 })

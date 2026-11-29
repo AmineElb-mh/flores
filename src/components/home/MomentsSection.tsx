@@ -87,11 +87,15 @@ export function MomentsSection() {
                 onMouseEnter={() => setValue(m.id)}
                 className="group relative flex items-center rounded-full py-0.5 text-left font-display text-[clamp(2.2rem,min(5.2vw,calc(8.2*var(--sv))),4.75rem)] leading-[1.05] text-ink-muted transition-colors duration-300 hover:text-ink"
               >
-                {/* Actief: rozenrode bol springt in, de naam wordt rozenrood, cursief en schuift naar voren */}
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 size-[0.22em] origin-center scale-0 rounded-full bg-rose-700 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-data-[state=active]:scale-100"
-                />
+                {/* Rozenrode bol die van het vorige naar het nieuwe moment glijdt (los element: geen kleurflits in de tekst) */}
+                {value === m.id && (
+                  <motion.span
+                    layoutId="moment-dot"
+                    aria-hidden="true"
+                    className="absolute top-[calc(50%-0.11em)] left-0 size-[0.22em] rounded-full bg-rose-700"
+                    transition={{ type: 'spring', stiffness: 380, damping: 26, mass: 0.8 }}
+                  />
+                )}
                 <span className="origin-left transition-[transform,color] duration-500 group-data-[state=active]:translate-x-[0.5em] group-data-[state=active]:scale-[1.04] group-data-[state=active]:text-rose-700 group-data-[state=active]:italic ">
                   {m.label}
                 </span>

@@ -16,7 +16,7 @@ import {
   type BufferGeometry,
 } from 'three'
 import type { ColorId, FinishId, RibbonColor, RibbonInk } from '@/shared/catalog'
-import { createRoseGeometry, domeLayout, personalisationSlots, roseColorIndices, seeded, type DomeLayout } from './bouquetGeometry'
+import { createRoseGeometry, domeLayout, roseColorIndices, seeded, type DomeLayout } from './bouquetGeometry'
 import { useFontsReady } from '@/hooks/useFontsReady'
 import { FlowerLetter, Ribbon, Veil } from './personalisation3d'
 
@@ -139,40 +139,62 @@ function Gypsophila({ layout }: { layout: DomeLayout }) {
 
 /* ------------------------------------------------------------------ verpakking */
 
-/** Golvende folie/tule rond het boeket (draaiprofiel met geschulpte rand). */
-function useWrapGeometry(layout: DomeLayout): BufferGeometry {
+/** Zachte golving langs de rand, sterker naarmate het hoger komt. */
+function waveWrap(g: BufferGeometry, y: number) {
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const a = Math.atan2(p.getZ(i), p.getX(i))
+    const lift = Math.max(0, (p.getY(i) - (y - 1.6)) / 1.9)
+    const wave = 1 + 0.05 * Math.sin(a * 9) * lift
+    p.setXYZ(i, p.getX(i) * wave, p.getY(i) + 0.12 * Math.sin(a * 9 + 1) * lift, p.getZ(i) * wave)
+  }
+  g.computeVertexNormals()
+}
+
+/** Folie/tule rond het boeket (draaiprofiel met geschulpte rand) plus een smalle strook voor de bies. */
+function useWrapGeometry(layout: DomeLayout): { body: BufferGeometry; rim: BufferGeometry } {
   return useMemo(() => {
     const R = layout.radius
     const y = layout.edgeY
-    const pts = [new Vector2(0.25, y - 2.8), new Vector2(R * 0.55, y - 1.6), new Vector2(R + 0.55, y - 0.35), new Vector2(R + 1.15, y + 0.3)]
-    const g = new LatheGeometry(pts, 72)
-    const p = g.attributes.position
-    for (let i = 0; i < p.count; i++) {
-      const a = Math.atan2(p.getZ(i), p.getX(i))
-      const lift = Math.max(0, (p.getY(i) - (y - 1.6)) / 1.9)
-      const wave = 1 + 0.05 * Math.sin(a * 9) * lift
-      p.setXYZ(i, p.getX(i) * wave, p.getY(i) + 0.12 * Math.sin(a * 9 + 1) * lift, p.getZ(i) * wave)
-    }
-    g.computeVertexNormals()
-    return g
+    const a = new Vector2(R + 0.55, y - 0.35)
+    const b = new Vector2(R + 1.15, y + 0.3)
+    const body = new LatheGeometry([new Vector2(0.25, y - 2.8), new Vector2(R * 0.55, y - 1.6), a, b], 72)
+    // Bies: de buitenste 25% van de flare, net iets groter zodat hij boven de folie ligt
+    const rim = new LatheGeometry([a.clone().lerp(b, 0.72).multiplyScalar(1.004), b.clone().multiplyScalar(1.004)], 72)
+    waveWrap(body, y)
+    waveWrap(rim, y)
+    return { body, rim }
   }, [layout])
 }
 
 function Wrap({ layout, finish }: { layout: DomeLayout; finish: FinishId }) {
-  const folie = useWrapGeometry(layout)
+  const { body, rim } = useWrapGeometry(layout)
 
   if (finish === 'gipskruid') {
     // Gipskruid-rand op witte tule (zoals hun ronde boeketten)
     return (
-      <mesh geometry={folie}>
-        <meshStandardMaterial color="#ffffff" roughness={1} transparent opacity={0.55} side={DoubleSide} />
+      <mesh geometry={body}>
+        <meshStandardMaterial color="#ffffff" roughness={1} transparent opacity={0.55} side={DoubleSide} depthWrite={false} />
       </mesh>
     )
   }
-  const material = finish === 'folie-zwart' ? { color: '#141414', roughness: 0.45 } : { color: '#f7f3ec', roughness: 0.85 }
+  if (finish === 'folie-zwart') {
+    // Doorschijnend rookgrijs papier met een zwarte bies, zoals op hun foto's
+    return (
+      <group>
+        <mesh geometry={body} renderOrder={1}>
+          <meshStandardMaterial color="#26262b" roughness={0.4} transparent opacity={0.68} side={DoubleSide} depthWrite={false} />
+        </mesh>
+        <mesh geometry={rim} renderOrder={1}>
+          <meshStandardMaterial color="#0b0b0d" roughness={0.45} side={DoubleSide} />
+        </mesh>
+      </group>
+    )
+  }
+  // folie-wit: mat doorschijnend wit papier
   return (
-    <mesh geometry={folie}>
-      <meshStandardMaterial color={material.color} roughness={material.roughness} side={DoubleSide} />
+    <mesh geometry={body} renderOrder={1}>
+      <meshStandardMaterial color="#f6f2ea" roughness={0.75} transparent opacity={0.78} side={DoubleSide} depthWrite={false} />
     </mesh>
   )
 }
@@ -233,7 +255,6 @@ export default function BouquetScene({
   const shadow = useShadowTexture()
   const fontsReady = useFontsReady()
   const hasVeil = !!(names || date)
-  const slots = personalisationSlots({ letter: !!letter, veil: hasVeil, ribbon: !!ribbon })
 
   useEffect(() => () => shadow.dispose(), [shadow])
 
@@ -252,9 +273,9 @@ export default function BouquetScene({
 
       <group position={[0, 0, 0]}>
         <Roses layout={layout} colors={colors} />
-        {letter && <FlowerLetter layout={layout} letter={letter} slot={slots.letter} fontsReady={fontsReady} />}
-        {ribbon && <Ribbon layout={layout} text={ribbon} color={ribbonColor} ink={ribbonInk} slot={slots.ribbon} fontsReady={fontsReady} />}
-        {hasVeil && <Veil layout={layout} names={names} date={date} slot={slots.veil} fontsReady={fontsReady} />}
+        {letter && <FlowerLetter layout={layout} letter={letter} slot={0} fontsReady={fontsReady} />}
+        {ribbon && <Ribbon layout={layout} text={ribbon} color={ribbonColor} ink={ribbonInk} slot={0.04} fontsReady={fontsReady} />}
+        {hasVeil && <Veil layout={layout} names={names} date={date} slot={0} fontsReady={fontsReady} />}
         {finish === 'gipskruid' && <Gypsophila layout={layout} />}
         <Wrap layout={layout} finish={finish} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, layout.edgeY - 2.85, 0]}>

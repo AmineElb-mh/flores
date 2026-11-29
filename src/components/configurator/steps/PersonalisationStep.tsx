@@ -9,8 +9,9 @@ import { personalisationSchema, ribbonStyle } from '@/shared/bouquet'
 import {
   DEFAULT_RIBBON_INK,
   LETTER_MIN_ROSES,
-  PERSONALISATION_PRICES,
+  PERSONALISATION_PRICE,
   RIBBON_COLORS,
+  RIBBON_INK_CONFLICTS,
   RIBBON_INKS,
   type RibbonColor,
   type RibbonInk,
@@ -23,6 +24,8 @@ type FormIn = z.input<typeof personalisationSchema>
 type Key = 'letter' | 'names' | 'ribbon'
 
 const clean = (v?: string) => (v?.trim() ? v.trim() : undefined)
+
+const RIBBON_BG: Record<RibbonColor, string> = { wit: '#f7f4ee', zwart: '#141414', roze: '#f2b8c6' }
 
 const INK_STYLE: Record<RibbonInk, React.CSSProperties> = {
   goud: {
@@ -48,7 +51,7 @@ function RibbonPreview({ text, color, ink }: { text?: string; color: RibbonColor
     >
       <div
         className="-rotate-2 px-3 py-2 text-center font-script shadow-md"
-        style={{ backgroundColor: color === 'wit' ? '#f7f4ee' : '#141414' }}
+        style={{ backgroundColor: RIBBON_BG[color] }}
       >
         <span className="text-[clamp(1.75rem,4vw,2.5rem)] leading-tight" style={INK_STYLE[ink]}>
           {text || 'Voor altijd ja, Sofie'}
@@ -87,15 +90,22 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
     })
   }, [subscribe, setPersonalisation])
 
-  const toggle = (key: Key, on: boolean) => {
-    setOpen((o) => ({ ...o, [key]: on }))
-    if (!on) {
+  /** Wist de velden van de opgegeven personalisaties (inclusief de lintopmaak). */
+  const clear = (keys: Key[]) => {
+    for (const key of keys) {
       if (key === 'names') {
         setValue('names', '')
         setValue('date', '')
       } else setValue(key, '')
       if (key === 'ribbon') setPersonalisation({ ribbonColor: undefined, ribbonInk: undefined })
     }
+  }
+
+  // Maximaal één personalisatie tegelijk: een nieuwe keuze vervangt de vorige
+  const choose = (key: Key, on: boolean) => {
+    const others = (['letter', 'names', 'ribbon'] as Key[]).filter((k) => k !== key)
+    clear(on ? others : [key])
+    setOpen({ letter: false, names: false, ribbon: false, [key]: on })
   }
 
   const err = (k: string) => formState.errors[k as keyof FormIn]?.message ?? (showErrors ? issues[k] : undefined)
@@ -106,24 +116,23 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
       <div role="group" aria-label="Personalisatie" className="flex flex-wrap gap-2.5">
         <PillToggle
           pressed={open.letter}
-          onPressedChange={(on) => toggle('letter', on)}
+          onPressedChange={(on) => choose('letter', on)}
           disabled={letterBlocked && !open.letter}
           describedBy={letterBlocked ? 'letter-uitleg' : undefined}
         >
           Bloemenletter
         </PillToggle>
-        <PillToggle pressed={open.names} onPressedChange={(on) => toggle('names', on)}>
+        <PillToggle pressed={open.names} onPressedChange={(on) => choose('names', on)}>
           Naam + datum
         </PillToggle>
-        <PillToggle pressed={open.ribbon} onPressedChange={(on) => toggle('ribbon', on)}>
+        <PillToggle pressed={open.ribbon} onPressedChange={(on) => choose('ribbon', on)}>
           Tekst op lint
         </PillToggle>
       </div>
-      {letterBlocked && (
-        <p id="letter-uitleg" className="mt-3 text-label text-ink-muted">
-          Een bloemenletter kan vanaf {LETTER_MIN_ROSES} rozen.
-        </p>
-      )}
+      <p className="mt-3 text-label text-ink-muted">
+        Kies één personalisatie: {formatEuro(PERSONALISATION_PRICE)} extra.
+        {letterBlocked && <span id="letter-uitleg"> Een bloemenletter kan vanaf {LETTER_MIN_ROSES} rozen.</span>}
+      </p>
 
       <div className="mt-7 grid gap-7">
         {open.letter && (
@@ -181,7 +190,7 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
         {open.ribbon && (
           <div>
             <Label htmlFor="p-ribbon">
-              Tekst op het lint <span className="font-light text-ink-muted">(+ {formatEuro(PERSONALISATION_PRICES.ribbon)})</span>
+              Tekst op het lint
             </Label>
             <Input
               id="p-ribbon"
@@ -205,8 +214,8 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
                 onChange={(c) =>
                   setPersonalisation({
                     ribbonColor: c,
-                    // Tekst in dezelfde kleur als het lint is onleesbaar: dan terug naar goud
-                    ribbonInk: style.ink === c ? DEFAULT_RIBBON_INK : style.ink,
+                    // Onleesbare combinatie (bv. zwart op zwart): dan terug naar goud
+                    ribbonInk: RIBBON_INK_CONFLICTS[c].includes(style.ink) ? DEFAULT_RIBBON_INK : style.ink,
                   })
                 }
                 options={(Object.keys(RIBBON_COLORS) as RibbonColor[]).map((c) => ({
@@ -222,8 +231,10 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
                 options={(Object.keys(RIBBON_INKS) as RibbonInk[]).map((k) => ({
                   value: k,
                   label: `Tekst ${RIBBON_INKS[k].label.toLowerCase()}`,
-                  disabled: k === style.color,
-                  ariaLabel: k === style.color ? `Tekst ${RIBBON_INKS[k].label.toLowerCase()}, niet leesbaar op dit lint` : undefined,
+                  disabled: RIBBON_INK_CONFLICTS[style.color].includes(k),
+                  ariaLabel: RIBBON_INK_CONFLICTS[style.color].includes(k)
+                    ? `Tekst ${RIBBON_INKS[k].label.toLowerCase()}, niet leesbaar op dit lint`
+                    : undefined,
                 }))}
                 itemClassName={() => 'min-h-11 px-4 py-2 lg:px-5 lg:py-2.5'}
               />

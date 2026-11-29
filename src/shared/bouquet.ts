@@ -18,6 +18,7 @@ import {
   LETTER_MIN_ROSES,
   MAX_COLORS,
   RIBBON_COLORS,
+  RIBBON_INK_CONFLICTS,
   RIBBON_INKS,
   ROSE_COUNTS,
   type ExtraId,
@@ -57,9 +58,14 @@ export const personalisationSchema = z.object({
   /** Goud, wit of zwart letters op het lint (standaard goud). */
   ribbonInk: z.enum(keysOf(RIBBON_INKS)).optional(),
 }).superRefine((p, ctx) => {
-  // Tekst in dezelfde kleur als het lint is onleesbaar
-  if (p.ribbon && (p.ribbonInk ?? DEFAULT_RIBBON_INK) === (p.ribbonColor ?? DEFAULT_RIBBON_COLOR))
-    ctx.addIssue({ code: 'custom', path: ['ribbonInk'], message: 'Kies een andere tekstkleur dan de kleur van het lint.' })
+  // Maximaal één personalisatie tegelijk
+  const chosen = [!!p.letter, !!(p.names || p.date), !!p.ribbon].filter(Boolean).length
+  if (chosen > 1) ctx.addIssue({ code: 'custom', path: [], message: 'Kies één personalisatie: een bloemenletter, naam + datum of tekst op lint.' })
+  // Onleesbare tekstkleur op het lint
+  const color = p.ribbonColor ?? DEFAULT_RIBBON_COLOR
+  const ink = p.ribbonInk ?? DEFAULT_RIBBON_INK
+  if (p.ribbon && RIBBON_INK_CONFLICTS[color].includes(ink))
+    ctx.addIssue({ code: 'custom', path: ['ribbonInk'], message: 'Kies een andere tekstkleur: deze is slecht leesbaar op dit lint.' })
 })
 
 /** Opmaak van het lint met standaardwaarden. */

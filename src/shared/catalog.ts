@@ -34,8 +34,8 @@ export const COLORS = {
 export type ColorId = keyof typeof COLORS
 export const MAX_COLORS = 2
 
-/** Bloemenletter (letter van gipskruid op het boeket) kan vanaf 50 rozen. [TE BEVESTIGEN: was een regel voor rozenletters] */
-export const LETTER_MIN_ROSES = 50
+/** Bloemenletter (letter van gipskruid op het boeket) kan vanaf 30 rozen (bevestigd door klant). */
+export const LETTER_MIN_ROSES = 30
 
 /** Afwerkingen (parels en basket zijn op verzoek van de klant geschrapt, 29-11-2026). */
 export const FINISHES = {
@@ -45,18 +45,28 @@ export const FINISHES = {
 } as const
 export type FinishId = keyof typeof FINISHES
 
-/** Lint: kleur van het lint en van de tekst (goud, wit of zwart; nooit dezelfde kleur als het lint). */
-export const RIBBON_COLORS = { wit: { label: 'Wit' }, zwart: { label: 'Zwart' } } as const
+/**
+ * Lint: kleur van het lint en van de tekst. Niet elke combinatie is leesbaar: dezelfde kleur als het lint,
+ * en wit op roze, worden geweigerd (zie RIBBON_INK_CONFLICTS).
+ */
+export const RIBBON_COLORS = { wit: { label: 'Wit' }, zwart: { label: 'Zwart' }, roze: { label: 'Roze' } } as const
 export const RIBBON_INKS = { goud: { label: 'Goud' }, wit: { label: 'Wit' }, zwart: { label: 'Zwart' } } as const
 export type RibbonColor = keyof typeof RIBBON_COLORS
 export type RibbonInk = keyof typeof RIBBON_INKS
 export const DEFAULT_RIBBON_COLOR: RibbonColor = 'wit'
 export const DEFAULT_RIBBON_INK: RibbonInk = 'goud'
+export const RIBBON_INK_CONFLICTS: Record<RibbonColor, RibbonInk[]> = {
+  wit: ['wit'],
+  zwart: ['zwart'],
+  roze: ['wit'],
+}
 
+/** Eén personalisatie per boeket (klant, 29-11-2026); elke personalisatie kost hetzelfde. */
+export const PERSONALISATION_PRICE = 500
 export const PERSONALISATION_PRICES = {
-  letter: 0, // TODO
-  names: 0, // TODO
-  ribbon: 500,
+  letter: PERSONALISATION_PRICE,
+  names: PERSONALISATION_PRICE,
+  ribbon: PERSONALISATION_PRICE,
 } as const
 
 export const DELIVERY = {
