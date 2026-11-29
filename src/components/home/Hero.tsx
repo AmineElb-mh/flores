@@ -11,7 +11,8 @@ import { useSectionProgress } from '@/hooks/useSectionProgress'
 
 /**
  * Hero: header + hero vullen samen exact één scherm (100dvh).
- * Reusachtige afgesneden "FLORES." (design) met de echte foto en SVG-rozen.
+ * Reusachtige "FLORES." die volledig in beeld staat (3,92 em breed → 24cqw = 94% van het canvas),
+ * met de echte foto en SVG-rozen.
  * De kop schaalt in cqw mee met de compositie, dus ook op lage of brede schermen blijft alles in beeld.
  */
 export function Hero() {
@@ -30,7 +31,7 @@ export function Hero() {
         <motion.h1
           style={{ y: titleY }}
           id="hero-title"
-          className="absolute top-[1%] -left-[1%] font-display text-[length:31cqw] leading-[0.8] font-bold tracking-[-0.04em] whitespace-nowrap lg:top-[4%] lg:-left-[2%] lg:text-[length:29.9cqw]"
+          className="absolute inset-x-0 top-[2%] text-center font-display text-[length:24cqw] leading-[0.8] font-bold tracking-[-0.04em] whitespace-nowrap lg:top-[5%]"
         >
           FLORES<span className="text-rose-700">.</span>
           <span className="sr-only"> — rozenboeketten op maat in Antwerpen</span>
@@ -75,14 +76,14 @@ export function Hero() {
             </Pop>
           </Drift>
         </Placed>
-        <Placed m={[320, 80, 64]} d={[1060, 70, 170]} className="z-20">
+        <Placed m={[322, 122, 58]} d={[1190, 360, 150]} className="z-20">
           <Drift progress={progress} distance={-90}>
             <Pop delay={0.45}>
               <Rose color="roze" rotate={80} />
             </Pop>
           </Drift>
         </Placed>
-        <Placed d={[1170, 210, 150]} className="z-20">
+        <Placed d={[1290, 520, 120]} className="z-20">
           <Drift progress={progress} distance={-140}>
             <Pop delay={0.55}>
               <Rose rotate={120} />

@@ -1,4 +1,3 @@
-import { CollectionSection } from '@/components/home/CollectionSection'
 import { CounterSection } from '@/components/home/CounterSection'
 import { FlowerbarSection } from '@/components/home/FlowerbarSection'
 import { Hero } from '@/components/home/Hero'
@@ -17,12 +16,11 @@ export default function HomePage() {
       <Seo path="/" />
       <SectionDots />
       <Hero />
-      <CollectionSection />
       <CounterSection />
       <MomentsSection />
       <SocialSection />
-      <PhotoSection />
       <FlowerbarSection />
+      <PhotoSection />
     </>
   )
 }

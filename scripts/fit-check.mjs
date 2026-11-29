@@ -15,7 +15,7 @@ const screens = [
   ['390×844 (iPhone)', { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } }],
   ['375×667 (kleine iPhone)', { ...devices['Pixel 7'], viewport: { width: 375, height: 667 } }],
 ]
-const home = ['#collectie', '#teller', '#momenten', '#volg-ons', 'section[aria-label="Foto\'s van FLORES."]', '#flowerbar']
+const home = ['#collectie', '#momenten', '#volg-ons', '#flowerbar', 'section[aria-label="Foto\'s van FLORES."]']
 
 const browser = await chromium.launch({ channel: 'chrome' })
 let problems = 0

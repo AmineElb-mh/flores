@@ -4,12 +4,11 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
 const SECTIONS = [
   { id: 'top', label: 'Start' },
-  { id: 'collectie', label: 'Collectie' },
-  { id: 'teller', label: 'Rozen-teller' },
+  { id: 'collectie', label: 'Aantal rozen' },
   { id: 'momenten', label: 'Momenten' },
   { id: 'volg-ons', label: 'Social' },
-  { id: 'fotos', label: 'Foto’s' },
   { id: 'flowerbar', label: 'Flowerbar' },
+  { id: 'fotos', label: 'Foto’s' },
 ] as const
 
 /**

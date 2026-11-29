@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useMotionValue, useTransform, type MotionValue
 import { RadioGroup } from 'radix-ui'
 import { useEffect } from 'react'
 import { Link } from 'react-router'
+import { whatsappUrl } from '@/config/site'
 import { Dot } from '@/components/brand/Dot'
 import { AnimatedEuro } from '@/components/motion/AnimatedEuro'
 import { ResponsiveImage } from '@/components/media/ResponsiveImage'
@@ -120,6 +121,19 @@ export function RoseCounter({ className, progress }: { className?: string; progr
         <p className="mt-2 text-nav font-light lg:mt-3">
           Lint met tekst + {formatEuro(PERSONALISATION_PRICES.ribbon)} · Bezorging {formatEuro(DELIVERY.bezorgen.price)} ·
           Afhalen gratis
+        </p>
+
+        <p className="mt-2 text-nav font-light text-ink-muted lg:mt-3">
+          Meer dan 150?{' '}
+          <a
+            href={whatsappUrl('Hallo FLORES., ik wil graag een boeket van meer dan 150 rozen.')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4"
+          >
+            Vraag het ons via WhatsApp
+          </a>
+          .
         </p>
 
         <Link to={`/configurator?rozen=${count}`} className={buttonVariants({ className: 'mt-5 lg:mt-9' })}>

@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const SECTIONS = ['#collectie', '#teller', '#momenten', '#volg-ons', '#fotos', '#flowerbar']
+const SECTIONS = ['#collectie', '#momenten', '#volg-ons', '#flowerbar', '#fotos']
 
-const counterLabel = (page: Page) => page.locator('#teller span[aria-hidden="true"]').filter({ hasText: / rozen$/ }).first()
+const counterLabel = (page: Page) => page.locator('#collectie span[aria-hidden="true"]').filter({ hasText: / rozen$/ }).first()
 const shownCount = async (page: Page) => Number(((await counterLabel(page).textContent()) ?? '').replace(/\D/g, ''))
 
 /** Homepage is een lazy chunk: wacht tot de secties er staan. */
 const openHome = async (page: Page) => {
   await page.goto('/')
-  await expect(page.locator('#teller')).toBeAttached()
+  await expect(page.locator('#collectie')).toBeAttached()
 }
 
 /** Scrolt zonder snap-correctie: zet snap even uit zodat de test een tussenstand kan meten. */
@@ -59,23 +59,23 @@ test('sectie-navigatie scrollt naar de sectie en volgt de scroll', async ({ page
 test('het boeket groeit van 1 roos naar het gekozen aantal terwijl je scrolt', async ({ page }) => {
   await openHome(page)
   // Sectie net in beeld: nog vrijwel leeg
-  await scrollFreely(page, '#teller', 0.98)
+  await scrollFreely(page, '#collectie', 0.98)
   await expect.poll(() => shownCount(page)).toBeLessThanOrEqual(2)
   // Halverwege: tussen 1 en 30
-  await scrollFreely(page, '#teller', 0.55)
+  await scrollFreely(page, '#collectie', 0.55)
   await expect.poll(async () => {
     const n = await shownCount(page)
     return n > 2 && n < 30
   }).toBe(true)
   // Op zijn plek: compleet
-  await scrollFreely(page, '#teller', 0)
+  await scrollFreely(page, '#collectie', 0)
   await expect.poll(() => shownCount(page)).toBe(30)
 })
 
 test('prefers-reduced-motion: boeket staat meteen compleet en er is geen parallax', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openHome(page)
-  await scrollFreely(page, '#teller', 0.98)
+  await scrollFreely(page, '#collectie', 0.98)
   await expect.poll(() => shownCount(page)).toBe(30)
   // Parallax uit: de hero-foto verschuift niet bij het scrollen
   await page.evaluate(() => scrollTo(0, 0))
@@ -87,8 +87,8 @@ test('prefers-reduced-motion: boeket staat meteen compleet en er is geen paralla
 
 test('de gekozen aantal-pill schuift mee en de prijs telt naar het nieuwe bedrag', async ({ page }) => {
   await openHome(page)
-  await scrollFreely(page, '#teller', 0)
+  await scrollFreely(page, '#collectie', 0)
   await page.getByRole('radio', { name: /^100 rozen/ }).click()
-  await expect(page.locator('#teller').getByText('100 rozen: € 150')).toBeAttached()
-  await expect(page.locator('#teller [aria-hidden="true"]').filter({ hasText: '€ 150' })).toBeVisible()
+  await expect(page.locator('#collectie').getByText('100 rozen: € 150')).toBeAttached()
+  await expect(page.locator('#collectie [aria-hidden="true"]').filter({ hasText: '€ 150' })).toBeVisible()
 })

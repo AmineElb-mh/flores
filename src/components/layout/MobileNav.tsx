@@ -24,14 +24,13 @@ export function MobileNav() {
           <SheetDescription className="sr-only">Navigatie en sociale kanalen van FLORES.</SheetDescription>
 
           <ul className="flex flex-col gap-5">
-            {[...mainNav, ...secondaryNav].map((item, i) => (
+            {[...mainNav, ...secondaryNav].map((item) => (
               <li key={item.to}>
                 <Link
                   to={item.to}
                   onClick={() => setOpen(false)}
-                  className="flex items-baseline gap-3 font-display text-[2.75rem] leading-none"
+                  className="font-display text-[2.5rem] leading-none"
                 >
-                  <span className="text-base text-rose-700">0{i + 1}.</span>
                   {item.label}
                   <Dot />
                 </Link>

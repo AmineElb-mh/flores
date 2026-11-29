@@ -1,83 +1,155 @@
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Tabs as TabsPrimitive } from 'radix-ui'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { MediaFrame } from '@/components/media/MediaFrame'
-import { Rose } from '@/components/roses/RoseCluster'
+import { reveal } from '@/components/motion/reveal'
+import { Rose, RoseCluster } from '@/components/roses/RoseCluster'
 import { buttonVariants } from '@/components/ui/button'
-import { Tabs as TabsPrimitive } from 'radix-ui'
-import { roles } from '@/data/assets'
+import { roles, type Media } from '@/data/assets'
+import { cn } from '@/lib/utils'
 import { SectionHeading } from './SectionHeading'
 
 const moments = [
-  { id: 'aanzoek', label: 'Aanzoek', line: 'Eén vraag. Honderd rozen.', role: roles['moment-aanzoek'] },
-  { id: 'bruiloft', label: 'Bruiloft', line: 'Voor de dag waarop alles begint.', role: roles['moment-bruiloft'] },
-  { id: 'geboorte', label: 'Geboorte', line: 'Welkom, kleine wereld.', role: roles['moment-geboorte'] },
-  { id: 'verjaardag', label: 'Verjaardag', line: 'Nog een jaar om van te houden.', role: roles['moment-verjaardag'] },
-  { id: 'gewoon-omdat', label: 'Gewoon omdat', line: 'Liefde heeft geen reden nodig.', role: roles['moment-gewoon-omdat'] },
+  { id: 'aanzoek', label: 'Aanzoek', line: 'Eén vraag. Honderd rozen.', media: roles['moment-aanzoek'], focus: '55% 40%' },
+  { id: 'bruiloft', label: 'Bruiloft', line: 'Voor de dag waarop alles begint.', media: roles['moment-bruiloft'], focus: '50% 50%' },
+  { id: 'geboorte', label: 'Geboorte', line: 'Welkom, kleine wereld.', media: roles['moment-geboorte'], focus: '50% 50%' },
+  { id: 'verjaardag', label: 'Verjaardag', line: 'Nog een jaar om van te houden.', media: roles['moment-verjaardag'], focus: '50% 45%' },
+  { id: 'gewoon-omdat', label: 'Gewoon omdat', line: 'Liefde heeft geen reden nodig.', media: roles['moment-gewoon-omdat'], focus: '50% 55%' },
 ] as const
 
-/** "Voor elk moment." — terracotta blok (radius 40px) uit het design, pills als tabs. */
-export function MomentsSection() {
+const ease = [0.22, 1, 0.36, 1] as const
+
+/** Foto van een moment. Zonder foto (nog geen geboortefoto): getekende rozen in zachte tinten. */
+function MomentImage({ media, focus, sizes }: { media: Media; focus: string; sizes: string }) {
+  if (media.kind === 'photo') {
+    return <MediaFrame media={media} sizes={sizes} aspect="4/5" focus={focus} className="size-full" />
+  }
   return (
-    <section id="momenten" aria-labelledby="momenten-title" className="mx-auto flex h-dvh min-h-[600px] max-w-page snap-start snap-always items-center px-3 lg:px-14">
-      <TabsPrimitive.Root
-        defaultValue="gewoon-omdat"
-        className="relative block w-full rounded-section bg-terracotta px-6 pt-10 pb-6 lg:min-h-[min(560px,76dvh)] lg:px-16 lg:py-[min(90px,8dvh)]"
+    <div className="grid size-full place-items-center bg-blush-300">
+      <RoseCluster count={30} colors={['roze', 'wit']} gypsophila className="w-[86%]" />
+    </div>
+  )
+}
+
+/** Foto die kruist bij een ander moment (vervaagt + zoomt zacht uit). */
+function Crossfade({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <AnimatePresence initial={false} mode="popLayout">
+      <motion.div
+        key={id}
+        className="absolute inset-0"
+        initial={{ opacity: 0, scale: 1.07 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.7, ease }}
       >
-        <div className="relative z-10 lg:max-w-[52%]">
-          <SectionHeading id="momenten-title" size="lg">
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  )
+}
+
+/**
+ * Voor elk moment — een groot typografisch lijstje links, rechts een foto die per moment wisselt.
+ * Eerder een terracotta blok met pills; nu editorial: grote Bodoni-namen (actief = cursief met rozen streepje),
+ * een grote foto met terracotta paneel erachter, en de volgende foto die er schuin overheen valt.
+ * Toegankelijk als verticale tabs (pijltje omhoog/omlaag); muis-hover selecteert ook.
+ */
+export function MomentsSection() {
+  const [value, setValue] = useState<string>(moments[0].id)
+  const index = moments.findIndex((m) => m.id === value)
+  const active = moments[index]
+  const next = moments[(index + 1) % moments.length]
+
+  return (
+    <section
+      id="momenten"
+      aria-labelledby="momenten-title"
+      className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start snap-always items-center"
+    >
+      <TabsPrimitive.Root
+        value={value}
+        onValueChange={setValue}
+        orientation="vertical"
+        className="grid w-full items-center gap-6 lg:grid-cols-12 lg:gap-0"
+      >
+        <div className="relative z-10 lg:col-span-6">
+          <SectionHeading id="momenten-title" size="md">
             Voor elk <em>moment</em>
           </SectionHeading>
 
-          <TabsPrimitive.List aria-label="Kies een moment" className="mt-6 flex flex-wrap gap-2 lg:mt-[min(2.25rem,3.5dvh)] lg:gap-3.5">
+          <TabsPrimitive.List aria-label="Kies een moment" className="mt-4 flex flex-col items-start lg:mt-[min(2rem,3.5dvh)]">
             {moments.map((m) => (
               <TabsPrimitive.Trigger
                 key={m.id}
                 value={m.id}
-                className="rounded-full border border-ink/70 bg-cream px-5 py-3 text-pill font-medium tracking-pill text-ink transition-[color,background-color,border-color,transform] duration-200 hover:bg-white active:scale-[0.96] data-[state=active]:border-rose-700 data-[state=active]:bg-rose-700 data-[state=active]:text-white lg:px-[30px] lg:py-4"
+                onMouseEnter={() => setValue(m.id)}
+                className="group flex items-center gap-3 rounded-full py-0.5 text-left font-display text-[clamp(2.2rem,min(5.2vw,8.2dvh),4.75rem)] leading-[1.05] text-ink-muted transition-colors duration-300 hover:text-ink data-[state=active]:text-ink lg:gap-5"
               >
-                {m.label}
+                {/* rozenrood streepje dat uitschuift bij het actieve moment */}
+                <span
+                  aria-hidden="true"
+                  className="h-[0.07em] w-0 shrink-0 bg-rose-700 transition-[width] duration-500 group-data-[state=active]:w-[0.9em]"
+                />
+                <span className="transition-transform duration-500 group-data-[state=active]:italic">{m.label}</span>
               </TabsPrimitive.Trigger>
             ))}
           </TabsPrimitive.List>
+
+          {moments.map((m) => (
+            <TabsPrimitive.Content key={m.id} value={m.id} className="mt-4 lg:mt-[min(1.75rem,3dvh)]">
+              <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease }}
+                className="font-script text-[2rem] leading-tight text-rose-700 lg:text-script-lg"
+              >
+                {m.line}
+              </motion.p>
+            </TabsPrimitive.Content>
+          ))}
+
+          <Link to="/configurator" className={buttonVariants({ className: 'mt-6 hidden lg:mt-[min(2rem,3.5dvh)] lg:inline-flex' })}>
+            Stel jouw boeket samen.
+          </Link>
         </div>
 
-        {moments.map((m) => (
-          <TabsPrimitive.Content key={m.id} value={m.id} className="data-[state=inactive]:hidden">
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 mt-4 font-script text-script-lg [-webkit-text-stroke:0.5px_var(--ink)] lg:mt-[min(2.5rem,4dvh)] lg:max-w-[48%]"
-            >
-              {m.line}
-            </motion.p>
-            {/* Foto steekt boven het blok uit, zoals de rozen in het design */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94, rotate: -2 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ type: 'spring', stiffness: 160, damping: 18 }}
-              className="relative mx-auto mt-4 w-[calc(21dvh*4/5)] lg:absolute lg:-top-[60px] lg:right-[110px] lg:mx-0 lg:mt-0 lg:w-[min(30vw,380px,calc(52dvh*4/5))]"
-            >
-              <MediaFrame
-                media={m.role}
-                sizes="(min-width: 1024px) 380px, 90vw"
-                aspect="4/5"
-                className="rounded-card shadow-float"
-              />
-            </motion.div>
-          </TabsPrimitive.Content>
-        ))}
+        {/* Beeld: terracotta paneel, grote foto, volgende foto en rozen */}
+        <motion.div
+          {...reveal(0.1, 40, 0.2)}
+          className="relative mx-auto lg:col-span-6 lg:mr-12 lg:ml-auto"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 translate-x-3 translate-y-3 rounded-card bg-terracotta lg:translate-x-8 lg:translate-y-8 lg:rounded-section"
+          />
+          <div
+            className={cn(
+              'relative aspect-[4/5] w-[calc(min(33dvh,58vw)*4/5)] overflow-hidden rounded-card shadow-float',
+              'lg:w-[calc(min(66dvh,600px)*4/5)] lg:rounded-section',
+            )}
+          >
+            <Crossfade id={active.id}>
+              <MomentImage media={active.media} focus={active.focus} sizes="(min-width: 1024px) 40vw, 40vw" />
+            </Crossfade>
+            <div className="pointer-events-none absolute inset-2 rounded-[inherit] border border-white/60 lg:inset-3.5" />
+          </div>
 
-        <Rose className="pointer-events-none absolute -top-8 right-4 z-20 w-24 lg:-top-[70px] lg:right-[40px] lg:w-[150px]" />
-        <Rose
-          color="roze"
-          className="pointer-events-none absolute right-[42%] bottom-[-3dvh] z-20 hidden w-[130px] lg:block"
-        />
-        <Rose className="pointer-events-none absolute right-[50px] bottom-[-4dvh] z-20 hidden w-[190px] lg:block" />
+          {/* De volgende foto valt er schuin overheen */}
+          <div className="absolute -bottom-6 -left-16 hidden aspect-[4/5] w-[36%] -rotate-[5deg] overflow-hidden rounded-card shadow-float ring-4 ring-cream lg:block">
+            <Crossfade id={next.id}>
+              <MomentImage media={next.media} focus={next.focus} sizes="18vw" />
+            </Crossfade>
+          </div>
 
-        <Link to="/configurator" className={buttonVariants({ className: 'relative z-10 mt-8 hidden lg:mt-[min(3rem,4.5dvh)] lg:inline-flex' })}>
-          Stel jouw boeket samen.
-        </Link>
+          <Rose className="pointer-events-none absolute -top-4 -right-4 z-10 w-16 lg:-top-10 lg:-right-10 lg:w-[130px]" />
+          <Rose
+            color="roze"
+            rotate={60}
+            className="pointer-events-none absolute -right-2 -bottom-4 z-10 hidden w-24 lg:-right-14 lg:bottom-[12%] lg:block lg:w-[110px]"
+          />
+        </motion.div>
       </TabsPrimitive.Root>
     </section>
   )

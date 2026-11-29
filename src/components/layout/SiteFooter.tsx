@@ -12,7 +12,7 @@ export function SiteFooter() {
     <footer className="snap-end bg-ink text-cream">
       <div className="px-page mx-auto flex max-w-page flex-col gap-12 py-14 md:flex-row md:items-end md:justify-between md:py-[70px]">
         <div>
-          <Logo variant="wordmark" className="text-5xl md:text-[64px]" dotClassName="text-blush-400" />
+          <Logo variant="wordmark" className="text-5xl md:text-[64px]" />
           <p className="mt-1 font-script text-[2rem] leading-tight text-blush-400">Levering &amp; last minute mogelijk</p>
         </div>
 

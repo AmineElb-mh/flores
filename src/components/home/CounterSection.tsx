@@ -3,7 +3,7 @@ import { RoseCounter } from '@/components/counter/RoseCounter'
 import { useSectionProgress } from '@/hooks/useSectionProgress'
 
 /**
- * Rozen-teller op een eigen scherm. Scroll-gekoppeld: terwijl de sectie in beeld schuift (progress 0 → 1)
+ * Collectie + rozen-teller op één scherm (vervangt de losse collectie-sectie). Scroll-gekoppeld: terwijl de sectie in beeld schuift (progress 0 → 1)
  * groeit het boeket van 1 roos naar het gekozen aantal, en telt het getal mee.
  * Bij prefers-reduced-motion staat het boeket meteen compleet.
  */
@@ -13,8 +13,8 @@ export function CounterSection() {
   return (
     <section
       ref={ref}
-      id="teller"
-      aria-label="Rozen-teller"
+      id="collectie"
+      aria-label="Kies jouw aantal rozen"
       className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start snap-always items-center"
     >
       <RoseCounter className="w-full" progress={progress} />
