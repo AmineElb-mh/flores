@@ -7,6 +7,8 @@ import { whatsappUrl } from '@/config/site'
 import { roles, type Role } from '@/data/assets'
 import { formatEuro } from '@/lib/format'
 import { ROSE_TIERS, type RoseCount } from '@/shared/catalog'
+import { RoseCounter } from '@/components/counter/RoseCounter'
+import { useBouquetStore } from '@/stores/bouquetStore'
 import { SectionHeading } from './SectionHeading'
 
 /**
@@ -25,6 +27,7 @@ const layout: Record<RoseCount, { m: Box; d: Box; color?: 'rood' | 'roze' }> = {
 
 function Tier({ count, price }: { count: RoseCount; price: number }) {
   const { m, d, color } = layout[count]
+  const setCount = useBouquetStore((s) => s.setCount)
   const media = roles[`collectie-${count}` as Role]
   const isPhoto = !Array.isArray(media) && media.kind === 'photo'
 
@@ -32,6 +35,7 @@ function Tier({ count, price }: { count: RoseCount; price: number }) {
     <Placed m={m} d={d}>
       <Link
         to={`/configurator?rozen=${count}`}
+        onClick={() => setCount(count)}
         className="group block rounded-card"
         aria-label={`${count} rozen, vanaf ${formatEuro(price)}. Stel dit boeket samen.`}
       >
@@ -90,6 +94,8 @@ export function CollectionSection() {
           </p>
         </Placed>
       </Canvas>
+
+      <RoseCounter className="mt-16 lg:mt-24" />
     </section>
   )
 }

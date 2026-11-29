@@ -1,5 +1,6 @@
 import { Suspense, useEffect } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { RoseSprite } from '@/components/roses/RoseSprite'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
@@ -24,6 +25,7 @@ export function RootLayout() {
   useHashScroll()
   return (
     <div className="flex min-h-svh flex-col overflow-x-clip">
+      <RoseSprite />
       <a
         href="#inhoud"
         className="sr-only z-50 rounded-full bg-primary px-5 py-3 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

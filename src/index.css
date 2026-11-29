@@ -206,47 +206,8 @@
   }
 }
 
-/* ---------- Merkelementen uit het design (CSS-rozen & gipskruid) ---------- */
-@layer components {
-  .rose {
-    border-radius: 50%;
-    background: radial-gradient(
-      circle at 38% 34%,
-      var(--rose-500) 0 12%,
-      var(--rose-600) 13% 34%,
-      var(--rose-700) 35% 52%,
-      var(--rose-950) 53% 70%,
-      var(--rose-700) 71%
-    );
-    box-shadow: var(--shadow-rose);
-  }
-  .rose-pink {
-    background: radial-gradient(
-      circle at 38% 34%,
-      var(--blush-300) 0 12%,
-      var(--blush-400) 13% 40%,
-      var(--blush-500) 41% 60%,
-      var(--blush-400) 61%
-    );
-  }
-  .rose-white {
-    background: radial-gradient(
-      circle at 38% 34%,
-      #ffffff 0 12%,
-      #f7f2ea 13% 40%,
-      #e9e1d4 41% 60%,
-      #f7f2ea 61%
-    );
-    box-shadow: 0 10px 24px rgba(60, 40, 20, 0.18);
-  }
-  .gypsophila {
-    border-radius: 50%;
-    background:
-      radial-gradient(circle, #fff 0 25%, transparent 26%) 0 0 / 9px 9px,
-      var(--gypsophila);
-    opacity: 0.95;
-  }
-}
+/* Rozen en gipskruid: SVG-sprite in src/components/roses/RoseSprite.tsx
+   (vervangt de CSS-bollen uit het eerste design, op vraag van de klant). */
 
 /*
  * Compositie-canvas: elementen worden geplaatst in designpixels (zoals in de export)
