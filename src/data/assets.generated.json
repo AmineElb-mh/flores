@@ -80,6 +80,39 @@
     ],
     "color": "#988878"
   },
+  "tiktok-150": {
+    "path": "/assets/social/photos/tiktok-150",
+    "width": 940,
+    "height": 1444,
+    "widths": [
+      480,
+      768,
+      940
+    ],
+    "color": "#787878"
+  },
+  "tiktok-aanzoek": {
+    "path": "/assets/social/photos/tiktok-aanzoek",
+    "width": 940,
+    "height": 1444,
+    "widths": [
+      480,
+      768,
+      940
+    ],
+    "color": "#a8a8a8"
+  },
+  "tiktok-geboorte": {
+    "path": "/assets/social/photos/tiktok-geboorte",
+    "width": 940,
+    "height": 1444,
+    "widths": [
+      480,
+      768,
+      940
+    ],
+    "color": "#a89888"
+  },
   "rozen-10": {
     "path": "/assets/collectie/rozen-10",
     "width": 894,

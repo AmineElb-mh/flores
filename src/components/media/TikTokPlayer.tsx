@@ -1,5 +1,7 @@
 import { Play } from 'lucide-react'
 import { TikTokIcon } from '@/components/brand/SocialIcons'
+import type { Photo } from '@/data/assets'
+import { ResponsiveImage } from './ResponsiveImage'
 import { cn } from '@/lib/utils'
 
 const tones = {
@@ -22,6 +24,7 @@ export function TikTokPlayer({
   title,
   caption,
   tone,
+  poster,
   active,
   onPlay,
   className,
@@ -30,6 +33,8 @@ export function TikTokPlayer({
   title: string
   caption: string
   tone: keyof typeof tones
+  /** Cover (een beeld uit de video, lokaal opgeslagen). Zonder cover: een effen kaart in merkkleur. */
+  poster?: Photo
   active: boolean
   onPlay: () => void
   className?: string
@@ -50,12 +55,20 @@ export function TikTokPlayer({
           type="button"
           onClick={onPlay}
           aria-label={`Speel video af: ${title}`}
-          className="group absolute inset-0 flex flex-col items-center justify-center gap-4 p-4 text-center"
+          className={cn('group absolute inset-0 flex flex-col items-center justify-center gap-4 p-4 text-center', poster && 'text-white')}
         >
-          <span className="grid size-16 place-items-center rounded-full bg-white/25 ring-1 ring-current/30 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 group-active:scale-95">
+          {poster && (
+            <>
+              <ResponsiveImage photo={poster} sizes="(min-width: 1024px) 20vw, 50vw" aspect="9/16" alt="" className="absolute inset-0 size-full" />
+              {/* Donkere verloop onderaan en een lichte waas: de speelknop en het label blijven leesbaar */}
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-black/10" />
+            </>
+          )}
+          <span className="relative grid size-16 place-items-center rounded-full bg-white/25 ring-1 ring-current/30 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 group-active:scale-95">
             <Play strokeWidth={1.5} className="ml-0.5 size-6 fill-current" aria-hidden="true" />
           </span>
-          <span className="font-script text-[1.6rem] leading-tight">{caption}</span>
+          {/* Met cover staat de tekst al in beeld; zonder cover tonen we de bijschrift-tekst */}
+          {!poster && <span className="font-script text-[1.6rem] leading-tight">{caption}</span>}
           <span className="absolute bottom-4 left-4 flex items-center gap-2 text-nav">
             <TikTokIcon size={16} /> TikTok
           </span>

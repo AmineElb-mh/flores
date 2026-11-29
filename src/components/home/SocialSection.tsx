@@ -74,6 +74,7 @@ export function SocialSection() {
                 title={v.media.title}
                 caption={v.media.caption}
                 tone={v.media.tone}
+                poster={v.media.poster}
                 active={playing === i}
                 onPlay={() => setPlaying(i)}
               />

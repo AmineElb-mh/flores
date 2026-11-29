@@ -33,6 +33,9 @@ const force = process.argv.includes('--force')
  */
 const REDACT = {
   'boeket-namen-datum': [{ left: 2640, top: 1960, width: 330, height: 140 }],
+  // TikTok-covers (940×1444): nummerplaat van de witte auto, en de (onleesbare) plaat van de auto links
+  'tiktok-aanzoek': [{ left: 400, top: 420, width: 85, height: 38 }],
+  'tiktok-150': [{ left: 52, top: 660, width: 60, height: 24 }],
 }
 
 const exists = (p) => access(p).then(() => true, () => false)

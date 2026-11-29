@@ -60,6 +60,18 @@ const photoMeta: Record<string, Pick<Photo, 'alt' | 'people' | 'credit'>> = {
   'boeket-geboorte': {
     alt: 'Groot roze boeket in een witte hoedendoos met het FLORES.-logo: roze en paarse rozen, hortensia, roze lelies, anjers en gipskruid',
   },
+  'tiktok-geboorte': {
+    alt: 'Een man draagt een enorm roze boeket met lelies, hortensia en rozen in een witte doos door een parkeergarage, met de tekst “POV: your wife just gave birth to a baby girl”',
+    people: 'Man van opzij (gezicht deels zichtbaar)',
+  },
+  'tiktok-aanzoek': {
+    alt: 'Een man van achteren draagt een enorm boeket rode rozen met een dikke rand van gipskruid en een zwart lint met een huwelijksvraag, door een Antwerpse straat',
+    people: 'Man van achteren (hoofd en baard zichtbaar) · voornaam op het lint · nummerplaat vervaagd',
+  },
+  'tiktok-150': {
+    alt: 'Een enorm boeket van 150 roze rozen met een rand van gipskruid en een hoofdletter S met een hartje van gipskruid, in wit papier door een straat',
+    people: 'Persoon half in beeld, zonder gezicht',
+  },
   'rozen-10': {
     alt: 'Boeket van 10 rode rozen met witte gipskruid-trosjes in zwart-grijs verpakkingspapier, met een FLORES.-label',
     people: 'Persoon half in beeld, zonder gezicht',
@@ -127,7 +139,7 @@ export type Media =
   | { kind: 'illustration'; roses: number }
   /** Ontbrekend materiaal — toont een placeholder in merkstijl. */
   /** TikTok-video: speler laadt pas na een klik (geen externe scripts bij het openen van de pagina). */
-  | { kind: 'tiktok'; id: string; title: string; caption: string; tone: 'blush' | 'rose' | 'terracotta' }
+  | { kind: 'tiktok'; id: string; title: string; caption: string; tone: 'blush' | 'rose' | 'terracotta'; poster?: Photo }
   | { kind: 'placeholder'; label: string; tone: 'blush' | 'rose' | 'terracotta' | 'cream' }
 
 const photo = (id: PhotoId): Media => ({ kind: 'photo', photo: photos[id] })
@@ -141,19 +153,15 @@ const bouquetPhoto = (n: number, fallback?: PhotoId): Media => {
   if (own) return { kind: 'photo', photo: own }
   return fallback ? photo(fallback) : roses(n)
 }
-const tiktok = (id: string, title: string, caption: string, tone: 'blush' | 'rose' | 'terracotta'): Media => ({
+const tiktok = (id: string, title: string, caption: string, tone: 'blush' | 'rose' | 'terracotta', poster?: PhotoId): Media => ({
   kind: 'tiktok',
   id,
   title,
   caption,
   tone,
+  poster: poster ? photos[poster] : undefined,
 })
 const roses = (n: number): Media => ({ kind: 'illustration', roses: n })
-const placeholder = (label: string, tone: Extract<Media, { kind: 'placeholder' }>['tone']): Media => ({
-  kind: 'placeholder',
-  label,
-  tone,
-})
 
 export const roles = {
   hero: photo('aanzoek-deen'),
@@ -177,10 +185,10 @@ export const roles = {
   'moment-gewoon-omdat': photo('kegelboeket-salon'),
 
   // Social-sectie: drie verticale videokaders (design) + foto-mozaïek
-  // TikTok-video's (id uit de embedcode van de klant). [LET OP] video 2 en 3 hadden dezelfde id: 3 is nog een placeholder.
-  'social-video-1': tiktok('7676775184619113750', 'Your wife just gave birth to a baby girl', 'Een boeket voor de bevalling', 'blush'),
-  'social-video-2': tiktok('7575389451866672417', 'FLORES. op TikTok', 'Bekijk het op TikTok', 'rose'),
-  'social-video-3': placeholder('Video 3', 'terracotta'),
+  // TikTok-video's (id's uit de embedcodes van de klant); de cover is een beeld uit de video, lokaal opgeslagen
+  'social-video-1': tiktok('7676775184619113750', 'Your wife just gave birth to a baby girl', 'Een boeket voor de bevalling', 'blush', 'tiktok-geboorte'),
+  'social-video-2': tiktok('7575389451866672417', 'Almost forgot that this is the whole point', 'Het boeket waar het om draait', 'rose', 'tiktok-aanzoek'),
+  'social-video-3': tiktok('7706511815609421089', '150 stems', '150 rozen en een letter van gipskruid', 'terracotta', 'tiktok-150'),
   // Zonder hero- en salonfoto, die staan al elders op de homepage
   'social-grid': [
     photo('boeket-namen-datum'),

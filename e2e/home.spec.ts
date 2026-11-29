@@ -154,8 +154,26 @@ test('TikTok: niets naar TikTok vóór de klik, daarna de speler, en maar één 
   expect(tiktokRequests.length).toBeGreaterThan(0)
 
   // Tweede video: de eerste valt terug op zijn poster
-  await page.getByRole('button', { name: /Speel video af: FLORES. op TikTok/ }).click()
+  await page.getByRole('button', { name: /Speel video af: Almost forgot/ }).click()
   await expect(page.locator('iframe')).toHaveCount(1)
   await expect(page.locator('iframe[src*="7575389451866672417"]')).toBeAttached()
   await expect(page.getByRole('button', { name: /Speel video af: Your wife/ })).toBeVisible()
+
+  // Derde video
+  await page.getByRole('button', { name: /Speel video af: 150 stems/ }).click()
+  await expect(page.locator('iframe')).toHaveCount(1)
+  await expect(page.locator('iframe[src*="7706511815609421089"]')).toBeAttached()
+})
+
+test('TikTok-covers zijn lokale beelden (geen verzoek naar TikTok) en de speelknop blijft zichtbaar', async ({ page }) => {
+  const external: string[] = []
+  page.on('request', (r) => { const u = new URL(r.url()); if (u.hostname !== 'localhost') external.push(r.url()) })
+  await openHome(page)
+  await page.locator('#volg-ons').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(1200)
+  const covers = await page.locator('#volg-ons img').evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''))
+  expect(covers).toHaveLength(3)
+  expect(covers.every((c) => c.includes('/assets/social/photos/tiktok-'))).toBe(true)
+  expect(external).toEqual([])
+  await expect(page.getByRole('button', { name: /Speel video af/ })).toHaveCount(3)
 })
