@@ -7,11 +7,20 @@
  * 2. `videos`  — verticale social-video's (mp4 + webm + poster).
  * 3. `roles`   — welke media waar op de site staat. Iets vervangen = één regel hier aanpassen.
  */
-import generated from './assets.generated.json'
+import generatedJson from './assets.generated.json'
+
+interface GeneratedPhoto {
+  path: string
+  width: number
+  height: number
+  widths: number[]
+  color: string
+}
+const generated = generatedJson as Record<string, GeneratedPhoto>
 
 /* ------------------------------------------------------------------ foto's */
 
-export type PhotoId = keyof typeof generated
+export type PhotoId = string
 
 export interface Photo {
   id: PhotoId
@@ -28,7 +37,7 @@ export interface Photo {
   credit?: string
 }
 
-const photoMeta: Record<PhotoId, Pick<Photo, 'alt' | 'people' | 'credit'>> = {
+const photoMeta: Record<string, Pick<Photo, 'alt' | 'people' | 'credit'>> = {
   'aanzoek-deen': {
     alt: 'Een stralende vrouw houdt een groot rond boeket rode rozen met een rand van gipskruid en de tekst “Will you complete my deen?”',
     people: 'Herkenbare vrouw (gezicht zichtbaar)',
@@ -53,8 +62,14 @@ const photoMeta: Record<PhotoId, Pick<Photo, 'alt' | 'people' | 'credit'>> = {
   },
 }
 
+/** Standaard alt-tekst voor foto's zonder eigen beschrijving, bv. `rozen-30` → "Boeket van 30 rozen". */
+function defaultMeta(id: string): Pick<Photo, 'alt'> {
+  const n = id.match(/^rozen-(\d+)$/)?.[1]
+  return { alt: n ? `Boeket van ${n} rozen` : 'Foto van FLORES.' }
+}
+
 export const photos = Object.fromEntries(
-  (Object.keys(generated) as PhotoId[]).map((id) => [id, { id, ...generated[id], ...photoMeta[id] }]),
+  Object.keys(generated).map((id) => [id, { id, ...generated[id], ...(photoMeta[id] ?? defaultMeta(id)) }]),
 ) as Record<PhotoId, Photo>
 
 /* ------------------------------------------------------------------ video's */
@@ -83,6 +98,16 @@ export type Media =
   | { kind: 'placeholder'; label: string; tone: 'blush' | 'rose' | 'terracotta' | 'cream' }
 
 const photo = (id: PhotoId): Media => ({ kind: 'photo', photo: photos[id] })
+
+/**
+ * Foto voor een aantal rozen: `assets-src/collectie/rozen-<aantal>.jpg` (daarna `npm run images`).
+ * Is die er nog niet, dan blijft de getekende SVG-roos staan (of `fallback`).
+ */
+const bouquetPhoto = (n: number, fallback?: PhotoId): Media => {
+  const own = photos[`rozen-${n}`] as Photo | undefined
+  if (own) return { kind: 'photo', photo: own }
+  return fallback ? photo(fallback) : roses(n)
+}
 const roses = (n: number): Media => ({ kind: 'illustration', roses: n })
 const placeholder = (label: string, tone: Extract<Media, { kind: 'placeholder' }>['tone']): Media => ({
   kind: 'placeholder',
@@ -94,14 +119,15 @@ export const roles = {
   hero: photo('aanzoek-deen'),
   flowerbar: photo('popup-salon'),
 
-  // Collectie per aantal rozen — het design gebruikt hier CSS-rozen.
-  'collectie-10': roses(10),
-  'collectie-20': roses(20),
-  'collectie-30': roses(30),
-  'collectie-40': roses(40),
-  'collectie-50': roses(50),
-  'collectie-100': photo('boeket-namen-datum'),
-  'collectie-150': roses(150),
+  // Collectie: een foto per aantal rozen (aan te leveren), tot dan de SVG-roos.
+  // [TIJDELIJK] 100 gebruikt de foto met namen en datum tot de eigen foto er is.
+  'collectie-10': bouquetPhoto(10),
+  'collectie-20': bouquetPhoto(20),
+  'collectie-30': bouquetPhoto(30),
+  'collectie-40': bouquetPhoto(40),
+  'collectie-50': bouquetPhoto(50),
+  'collectie-100': bouquetPhoto(100, 'boeket-namen-datum'),
+  'collectie-150': bouquetPhoto(150),
 
   // Voor elk moment
   'moment-aanzoek': photo('aanzoek-deen'),

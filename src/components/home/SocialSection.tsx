@@ -11,33 +11,33 @@ import { SectionHeading } from './SectionHeading'
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
 const videoFrames = [
-  { media: roles['social-video-1'], className: '' },
-  { media: roles['social-video-2'], className: 'lg:mb-[7dvh]' }, // middelste kader hoger (design)
-  { media: roles['social-video-3'], className: '' },
+  { media: roles['social-video-1'], className: 'lg:translate-y-[3dvh]' },
+  { media: roles['social-video-2'], className: 'lg:-translate-y-[4dvh]' }, // middelste kader hoger (design)
+  { media: roles['social-video-3'], className: 'lg:translate-y-[3dvh]' },
 ]
-
-/** Kaderhoogte volgt de schermhoogte (dvh); breedte = hoogte × 9/16. */
-const VIDEO_H = 'min(44dvh,410px)'
 
 const follow = buttonVariants({ variant: 'outline', className: 'px-5 py-3 lg:px-[30px] lg:py-4' })
 
-/** 03 — één scherm: kop, "Volg ons" en drie verticale videokaders. De foto's staan in PhotoSection. */
+/**
+ * 03 — één scherm: tekst links, drie verticale videokaders rechts, alles verticaal gecentreerd.
+ * Kaderhoogte volgt de schermhoogte (dvh), breedte = hoogte × 9/16. De foto's staan in PhotoSection.
+ */
 export function SocialSection() {
   return (
     <section
       id="volg-ons"
       aria-labelledby="social-title"
-      className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start snap-always flex-col justify-center gap-6 lg:flex-row lg:items-end lg:gap-10"
+      className="px-page mx-auto flex h-dvh min-h-[600px] max-w-page snap-start snap-always flex-col justify-center gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-14"
     >
-      <div className="lg:flex-1 lg:pb-[7dvh]">
-        <SectionHeading number="03." id="social-title" size="md" inline={false}>
+      <div className="lg:max-w-[480px]">
+        <SectionHeading id="social-title" size="md">
           {site.stats.views} keer <em>gezien</em>
         </SectionHeading>
-        <p className="mt-3 max-w-[380px] text-[1rem] leading-snug font-light lg:mt-5 lg:text-lead">
+        <p className="mt-3 max-w-[380px] text-[1rem] leading-snug font-light lg:mt-6 lg:text-lead">
           {site.stats.followers} volgers wachten op het volgende boeket. Volg ons op {site.socials.instagram.handle} en{' '}
           {site.socials.tiktok.handle}.
         </p>
-        <div className="mt-5 flex flex-wrap gap-2.5 lg:mt-8 lg:gap-3">
+        <div className="mt-5 flex flex-wrap gap-2.5 lg:mt-9 lg:gap-3">
           <a href={site.socials.instagram.url} {...ext} className={follow}>
             <InstagramIcon /> <span className="sr-only lg:not-sr-only">Volg ons op</span> Instagram
           </a>
@@ -50,16 +50,18 @@ export function SocialSection() {
       {/* Mobiel: horizontaal swipen; desktop: drie kaders naast elkaar */}
       <ul
         aria-label="Video's van FLORES."
-        className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:items-end lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0"
+        className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:snap-none lg:items-center lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0"
       >
         {videoFrames.map((v, i) => (
           <motion.li
             key={i}
             {...reveal(0.15 + i * 0.12, 60, 0.2)}
-            style={{ width: `calc(${VIDEO_H} * 9 / 16)` }}
-            className={cn('shrink-0 snap-center', v.className)}
+            className={cn(
+              'w-[calc(min(40dvh,360px)*9/16)] shrink-0 snap-center lg:w-[calc(min(54dvh,500px)*9/16)] lg:snap-align-none',
+              v.className,
+            )}
           >
-            <MediaFrame media={v.media} sizes="230px" aspect="9/16" className="rounded-card" />
+            <MediaFrame media={v.media} sizes="300px" aspect="9/16" className="rounded-card" />
           </motion.li>
         ))}
       </ul>

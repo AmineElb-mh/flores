@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { ImageIcon } from 'lucide-react'
+import { ImageIcon, Play } from 'lucide-react'
 import type { Media } from '@/data/assets'
 
 type Tone = Extract<Media, { kind: 'placeholder' }>['tone']
@@ -34,7 +34,15 @@ export function MediaPlaceholder({
       className={cn('relative flex items-end overflow-hidden rounded-card p-5', tones[tone], className)}
       style={{ aspectRatio: aspect }}
     >
-      <span className="flex items-center gap-2 text-nav">
+      {/* Verticale kaders zijn video-plekken: speelknop in het midden */}
+      {aspect === '9/16' && (
+        <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
+          <span className="grid size-16 place-items-center rounded-full bg-white/25 ring-1 ring-current/30 backdrop-blur-sm">
+            <Play strokeWidth={1.5} className="ml-0.5 size-6 fill-current" />
+          </span>
+        </span>
+      )}
+      <span className="relative flex items-center gap-2 text-nav">
         <ImageIcon strokeWidth={1.5} className="size-4" aria-hidden="true" />
         {label}
       </span>

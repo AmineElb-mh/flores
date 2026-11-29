@@ -8,6 +8,8 @@
  *   npm run images -- --force
  *
  * Nieuwe foto? Zet hem in assets-src/social/photos/ (of brand/) en draai het script.
+ * Foto per aantal rozen: assets-src/collectie/rozen-10.jpg, rozen-20, -30, -40, -50, -100, -150
+ * (staand, bij voorkeur 3:4).
  */
 import { mkdir, readdir, readFile, writeFile, access } from 'node:fs/promises'
 import path from 'node:path'
@@ -17,7 +19,7 @@ const ROOT = path.resolve(import.meta.dirname, '..')
 const SRC = path.join(ROOT, 'assets-src')
 const OUT = path.join(ROOT, 'public/assets')
 const MANIFEST = path.join(ROOT, 'src/data/assets.generated.json')
-const FOLDERS = ['brand', 'social/photos']
+const FOLDERS = ['brand', 'social/photos', 'collectie']
 const WIDTHS = [480, 768, 1080, 1600]
 const FORMATS = {
   avif: (img) => img.avif({ quality: 52, effort: 6 }),

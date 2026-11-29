@@ -41,7 +41,7 @@ export function FlowerbarSection() {
         </motion.div>
 
         <motion.div {...reveal(0.15, 40, 0.3)} className="relative lg:col-span-6 lg:col-start-7">
-          <SectionHeading number="04." id="flowerbar-title" size="md" inline={false}>
+          <SectionHeading id="flowerbar-title" size="md">
             De <em>Flowerbar</em>
           </SectionHeading>
           <p className="mt-1 font-script text-[1.75rem] leading-tight text-rose-700 lg:mt-3 lg:text-script-lg">rozen op jouw feest</p>

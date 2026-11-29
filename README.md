@@ -30,6 +30,12 @@ npm run check      # lint + typecheck + build
 
 Een foto op een andere plek tonen = één regel in `roles` aanpassen.
 
+### Foto per aantal rozen (sectie "Hoeveel liefde past er" en de teller)
+Zet staande foto's (bij voorkeur 3:4, minstens 1080 px breed) in `assets-src/collectie/` met deze namen:
+`rozen-10.jpg`, `rozen-20.jpg`, `rozen-30.jpg`, `rozen-40.jpg`, `rozen-50.jpg`, `rozen-100.jpg`, `rozen-150.jpg`
+(png/jpg/heic mag), daarna `npm run images`. Een ontbrekend aantal toont de getekende roos. Voor `100` staat tot dan
+tijdelijk de foto met namen en datum. De teller toont automatisch de foto van het gekozen aantal.
+
 ### Video's voorbereiden
 Doel: verticaal 720×1280, zonder geluid, ±2 MB per 15 s. (`brew install ffmpeg`)
 
