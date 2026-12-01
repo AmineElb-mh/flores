@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { MapPin } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { nlBE } from 'react-day-picker/locale'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
@@ -13,6 +13,7 @@ import { addressSchema, EMPTY_ADDRESS } from '@/shared/bouquet'
 import { DELIVERY } from '@/shared/catalog'
 import { bookingWindow, brusselsNow, isDateBookable, LAST_MINUTE_CUTOFF, slotsFor } from '@/shared/delivery'
 import { formatEuro } from '@/lib/format'
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useBouquetStore } from '@/stores/bouquetStore'
 import type { Issues } from '../steps'
 import { FieldError, PillRadio } from '../ui/Pills'
@@ -108,6 +109,21 @@ export function DeliveryStep({ issues, showErrors, now }: { issues: Issues; show
     else if (delivery.date === today) setDelivery({ date: undefined, slot: undefined })
   }
 
+  // Na het kiezen van een datum schuift het tijdslot in beeld (op mobiel lag het anders onder de vouw / onder de balk)
+  const slotRef = useRef<HTMLDivElement>(null)
+  const reduced = usePrefersReducedMotion()
+  const previousDate = useRef(delivery.date)
+  useEffect(() => {
+    if (delivery.date && delivery.date !== previousDate.current) {
+      const frame = requestAnimationFrame(() =>
+        slotRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }),
+      )
+      previousDate.current = delivery.date
+      return () => cancelAnimationFrame(frame)
+    }
+    previousDate.current = delivery.date
+  }, [delivery.date, reduced])
+
   const slots = delivery.date ? slotsFor(delivery.method, delivery.date, now) : []
   const cutoff = `${String(LAST_MINUTE_CUTOFF / 60).padStart(2, '0')}:00`
 
@@ -165,6 +181,8 @@ export function DeliveryStep({ issues, showErrors, now }: { issues: Issues; show
         )}
 
         <div>
+          {/* scroll-mb: houd ruimte vrij boven de vaste balk onderaan (mobiel) */}
+          <div ref={slotRef} className="scroll-mb-28 lg:scroll-mb-4">
           <p id="slot-label" className="font-display text-xl lg:text-2xl">
             Tijdslot
           </p>
@@ -185,6 +203,7 @@ export function DeliveryStep({ issues, showErrors, now }: { issues: Issues; show
             <p className="mt-3 text-nav font-light text-ink-muted">Kies eerst een datum.</p>
           )}
           {showErrors && <FieldError>{issues.slot}</FieldError>}
+          </div>
           {delivery.method === 'bezorgen' && <AddressForm issues={issues} showErrors={showErrors} />}
         </div>
       </div>
