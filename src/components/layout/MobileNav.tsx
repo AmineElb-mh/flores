@@ -13,12 +13,12 @@ export function MobileNav() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
-        className="-ml-2 flex size-11 items-center justify-center rounded-full md:hidden"
+        className="-mr-2 flex size-11 items-center justify-center rounded-full md:hidden"
         aria-label="Menu openen"
       >
         <Menu className="size-6" aria-hidden="true" />
       </SheetTrigger>
-      <SheetContent side="left" className="w-[88vw] max-w-sm gap-0 border-none bg-cream p-0">
+      <SheetContent side="right" className="w-[88vw] max-w-sm gap-0 border-none bg-cream p-0">
         <div className="flex h-full flex-col px-7 pt-16 pb-10">
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <SheetDescription className="sr-only">Navigatie en sociale kanalen van FLORES.</SheetDescription>

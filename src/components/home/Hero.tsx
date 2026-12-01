@@ -19,7 +19,7 @@ export function Hero() {
           {/* Eén roos tegen de rechterbovenhoek van de titel: springt in en zweeft rustig */}
           <Pop
             delay={0.9}
-            className="pointer-events-none absolute -top-[22%] -right-[7%] z-20 w-[clamp(2.5rem,7vw,7rem)]"
+            className="pointer-events-none absolute -top-[22%] -right-[7%] z-20 hidden w-[clamp(2.5rem,7vw,7rem)] lg:block"
           >
             <Float amplitude={6} rotate={6} duration={5.5}>
               <Rose rotate={25} />
@@ -56,6 +56,12 @@ export function Hero() {
         transition={{ duration: 0.8, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="px-page relative z-30 mx-auto w-full max-w-[42rem] shrink-0 pb-[clamp(2rem,7vh,5rem)] text-center"
       >
+        {/* Mobiel: de roos staat bij de belofte (op desktop zit hij bij de titel) */}
+        <Pop delay={1.1} className="pointer-events-none absolute -top-5 right-[6%] w-12 lg:hidden">
+          <Float amplitude={5} rotate={6} duration={5.5}>
+            <Rose rotate={25} />
+          </Float>
+        </Pop>
         <p className="font-script text-[2rem] leading-tight text-rose-700 lg:text-script-lg">hij hield zijn belofte</p>
         <p className="mx-auto mt-2 mb-5 max-w-[460px] text-[1rem] leading-snug font-light lg:mb-7 lg:text-lead">
           Grote rozenboeketten, met naam, datum en een lint vol woorden. Bezorgd door Antwerpen.
