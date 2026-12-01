@@ -253,16 +253,19 @@ svg.lucide {
 }
 
 /*
- * Eén scherm per sectie (dvh = dynamische viewporthoogte: klopt ook met de mobiele adresbalk).
- * --header-h: vaste (sticky) headerhoogte; header + sectie samen zijn exact 100dvh.
+ * Eén scherm per sectie. --app-h = schermhoogte: op mobiel svh (de vaste "kleine" hoogte), zodat de secties niet
+ * herberekend worden elke keer dat de adresbalk in- of uitklapt (dat gaf haperen bij snel op en neer scrollen);
+ * op desktop dvh. --header-h: vaste (sticky) headerhoogte; header + sectie samen zijn exact --app-h.
  */
 :root {
+  --app-h: 100svh;
   --header-h: 4rem;
   /* 1 "sv" = 1% van het scherm onder de vaste header. Secties zijn 100sv hoog; maten in sv schalen mee. */
-  --sv: calc((100dvh - var(--header-h)) / 100);
+  --sv: calc((var(--app-h) - var(--header-h)) / 100);
 }
 @media (width >= 64rem) {
   :root {
+    --app-h: 100dvh;
     --header-h: 5rem;
   }
 }

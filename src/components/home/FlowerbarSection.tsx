@@ -21,7 +21,7 @@ export function FlowerbarSection() {
     <section
       id="flowerbar"
       aria-labelledby="flowerbar-title"
-      className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start lg:snap-always items-center"
+      className="px-page mx-auto flex h-[calc(var(--app-h)-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start lg:snap-always items-center"
     >
       <div className="grid w-full items-center gap-4 lg:grid-cols-12 lg:gap-0">
         <motion.div {...reveal(0, 50, 0.3)} className="relative mx-auto w-[calc(calc(36*var(--sv))*3/4)] lg:col-span-5 lg:mx-0 lg:w-[calc(min(calc(78*var(--sv)),720px)*3/4)]">

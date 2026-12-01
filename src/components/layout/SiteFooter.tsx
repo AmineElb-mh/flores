@@ -17,7 +17,7 @@ const link = 'underline-offset-4 hover:underline'
  */
 export function SiteFooter() {
   return (
-    <footer className="flex flex-col bg-ink text-cream [html.snap-page_&]:min-h-[calc(100dvh-var(--header-h))] [html.snap-page_&]:scroll-mt-[var(--header-h)] [html.snap-page_&]:snap-start lg:[html.snap-page_&]:snap-always">
+    <footer className="flex flex-col bg-ink text-cream [html.snap-page_&]:min-h-[calc(var(--app-h)-var(--header-h))] [html.snap-page_&]:scroll-mt-[var(--header-h)] [html.snap-page_&]:snap-start lg:[html.snap-page_&]:snap-always">
       <div className="px-page mx-auto w-full max-w-page pt-10 md:pt-14">
         <motion.p {...reveal(0, 20)} className="font-script text-[clamp(1.5rem,5.5vw,2.75rem)] leading-tight text-blush-400">
           Levering &amp; last minute mogelijk
@@ -41,16 +41,16 @@ export function SiteFooter() {
               {site.pickupHours.open}–{site.pickupHours.close}
             </p>
           </div>
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <p className={label}>Contact</p>
             <a href={whatsappUrl()} {...ext} className={`${link} block`}>
               {site.contact.whatsappDisplay}
             </a>
-            <a href={`mailto:${site.contact.email}`} className={`${link} block break-all`}>
+            <a href={`mailto:${site.contact.email}`} className={`${link} block`}>
               {site.contact.email}
             </a>
           </div>
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <p className={label}>Volg ons</p>
             <a href={site.socials.instagram.url} {...ext} className={`${link} flex items-center gap-2`}>
               <InstagramIcon size={16} />
@@ -74,17 +74,17 @@ export function SiteFooter() {
       <div className="px-page mt-auto w-full pt-16 pb-3 md:pt-20">
         <motion.svg
           {...reveal(0.1, 60, 0.2)}
-          viewBox="0 0 1000 178"
+          viewBox="0 0 1000 194"
           role="img"
           aria-label="FLORES."
           className="block h-auto w-full overflow-visible text-white"
         >
           <text
             x="0"
-            y="168"
+            y="186"
             textLength="1000"
             lengthAdjust="spacing"
-            fontSize="232"
+            fontSize="257"
             fill="currentColor"
             className="font-hero"
           >

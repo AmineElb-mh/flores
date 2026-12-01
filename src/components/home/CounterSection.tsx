@@ -15,7 +15,7 @@ export function CounterSection() {
       ref={ref}
       id="collectie"
       aria-label="Kies jouw aantal rozen"
-      className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start lg:snap-always items-center"
+      className="px-page mx-auto flex h-[calc(var(--app-h)-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start lg:snap-always items-center"
     >
       <RoseCounter className="w-full" progress={progress} />
     </section>

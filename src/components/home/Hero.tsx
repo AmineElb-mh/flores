@@ -12,7 +12,7 @@ export function Hero() {
     <section
       id="top"
       aria-labelledby="hero-title"
-      className="relative mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[min(520px,calc(100dvh-var(--header-h)))] max-w-page scroll-mt-[var(--header-h)] snap-start lg:snap-always flex-col overflow-hidden"
+      className="relative mx-auto flex h-[calc(var(--app-h)-var(--header-h))] min-h-[min(520px,calc(var(--app-h)-var(--header-h)))] max-w-page scroll-mt-[var(--header-h)] snap-start lg:snap-always flex-col overflow-hidden"
     >
       <div className="grid w-full flex-1 place-items-center px-page">
         <div className="relative">

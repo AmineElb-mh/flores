@@ -66,7 +66,7 @@ export function MomentsSection() {
     <section
       id="momenten"
       aria-labelledby="momenten-title"
-      className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start lg:snap-always items-center"
+      className="px-page mx-auto flex h-[calc(var(--app-h)-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start lg:snap-always items-center"
     >
       <TabsPrimitive.Root
         value={value}
