@@ -1,51 +1,96 @@
+import { motion } from 'motion/react'
 import { Link } from 'react-router'
-import { Logo } from '@/components/brand/Logo'
 import { InstagramIcon, TikTokIcon } from '@/components/brand/SocialIcons'
+import { reveal } from '@/components/motion/reveal'
 import { legalNav } from '@/config/navigation'
 import { site, whatsappUrl } from '@/config/site'
 
 const YEAR = new Date().getFullYear()
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
+const label = 'mb-2 text-label tracking-label uppercase text-cream/50'
+const link = 'underline-offset-4 hover:underline'
+
+/**
+ * Footer: info in vier kolommen bovenaan, daaronder "FLORES." over de volledige breedte van de sectie (SVG met vaste
+ * tekstlengte, dus altijd randje tot randje). Op de snap-pagina (home) vult hij precies één scherm (dvh).
+ */
 export function SiteFooter() {
   return (
-    <footer className="snap-end bg-ink text-cream">
-      <div className="px-page mx-auto flex max-w-page flex-col gap-12 py-14 md:flex-row md:items-end md:justify-between md:py-[70px]">
-        <div>
-          <Logo variant="wordmark" className="text-5xl md:text-[64px]" />
-          <p className="mt-1 font-script text-[2rem] leading-tight text-blush-400">Levering &amp; last minute mogelijk</p>
-        </div>
+    <footer className="flex flex-col bg-ink text-cream [html.snap-page_&]:min-h-[calc(100dvh-var(--header-h))] [html.snap-page_&]:snap-start [html.snap-page_&]:snap-always">
+      <div className="px-page mx-auto w-full max-w-page pt-10 md:pt-14">
+        <motion.p {...reveal(0, 20)} className="font-script text-[clamp(1.5rem,5.5vw,2.75rem)] leading-tight text-blush-400">
+          Levering &amp; last minute mogelijk
+        </motion.p>
 
-        <address className="flex flex-col gap-1 text-[15px] leading-[1.9] font-light not-italic md:items-end md:text-right">
-          <span>
-            {site.address.street}, {site.address.postalCode} {site.address.city}
-          </span>
-          <span>
-            Afhalen: {site.pickupHours.days.toLowerCase()} {site.pickupHours.open}–{site.pickupHours.close}
-          </span>
-          <a href={whatsappUrl()} {...ext} className="hover:underline">
-            WhatsApp {site.contact.whatsappDisplay}
-          </a>
-          <a href={`mailto:${site.contact.email}`} className="hover:underline">
-            {site.contact.email}
-          </a>
-          <span className="mt-3 flex gap-5">
-            <a href={site.socials.instagram.url} {...ext} className="flex items-center gap-2 hover:underline">
-              <InstagramIcon size={18} />
+        <motion.address
+          {...reveal(0.1, 24)}
+          className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 text-[15px] leading-[1.7] font-light not-italic md:mt-12 md:grid-cols-4"
+        >
+          <div>
+            <p className={label}>Adres</p>
+            <p>{site.address.street}</p>
+            <p>
+              {site.address.postalCode} {site.address.city}
+            </p>
+          </div>
+          <div>
+            <p className={label}>Afhalen</p>
+            <p>{site.pickupHours.days}</p>
+            <p>
+              {site.pickupHours.open}–{site.pickupHours.close}
+            </p>
+          </div>
+          <div>
+            <p className={label}>Contact</p>
+            <a href={whatsappUrl()} {...ext} className={`${link} block`}>
+              {site.contact.whatsappDisplay}
+            </a>
+            <a href={`mailto:${site.contact.email}`} className={`${link} block break-all`}>
+              {site.contact.email}
+            </a>
+          </div>
+          <div>
+            <p className={label}>Volg ons</p>
+            <a href={site.socials.instagram.url} {...ext} className={`${link} flex items-center gap-2`}>
+              <InstagramIcon size={16} />
               <span>
                 <span className="sr-only">Instagram </span>
                 {site.socials.instagram.handle}
               </span>
             </a>
-            <a href={site.socials.tiktok.url} {...ext} className="flex items-center gap-2 hover:underline">
-              <TikTokIcon size={18} />
+            <a href={site.socials.tiktok.url} {...ext} className={`${link} flex items-center gap-2`}>
+              <TikTokIcon size={16} />
               <span>
                 <span className="sr-only">TikTok </span>
                 {site.socials.tiktok.handle}
               </span>
             </a>
-          </span>
-        </address>
+          </div>
+        </motion.address>
+      </div>
+
+      {/* Groot woordmerk over de volle breedte */}
+      <div className="px-page mt-auto w-full pt-16 pb-3 md:pt-20">
+        <motion.svg
+          {...reveal(0.1, 60, 0.2)}
+          viewBox="0 0 1000 178"
+          role="img"
+          aria-label="FLORES."
+          className="block h-auto w-full overflow-visible text-white"
+        >
+          <text
+            x="0"
+            y="168"
+            textLength="1000"
+            lengthAdjust="spacing"
+            fontSize="232"
+            fill="currentColor"
+            className="font-hero"
+          >
+            FLORES.
+          </text>
+        </motion.svg>
       </div>
 
       <div className="border-t border-white/10">
