@@ -57,6 +57,10 @@ const photoMeta: Record<string, Pick<Photo, 'alt' | 'people' | 'credit'>> = {
   'kegelboeket-salon': {
     alt: 'Klein boeket met roze rozen, een gerbera en witte trosrozen in een witte FLORES.-kegel, in een barokke salon',
   },
+  'hero-sluier-breed': {
+    alt: 'Een hand in een bordeauxrode handschoen rust op een rond boeket rode rozen onder een doorzichtige tule sluier met gipskruid-rand en de tekst “Will you complete my deen?”, op een stenen balustrade (liggend beeld)',
+    people: 'Alleen een hand met handschoen en een mouw (geen gezicht)',
+  },
   'boeket-geboorte': {
     alt: 'Groot roze boeket in een witte hoedendoos met het FLORES.-logo: roze en paarse rozen, hortensia, roze lelies, anjers en gipskruid',
   },

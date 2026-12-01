@@ -57,6 +57,18 @@
     ],
     "color": "#680808"
   },
+  "hero-sluier-breed": {
+    "path": "/assets/social/photos/hero-sluier-breed",
+    "width": 1376,
+    "height": 768,
+    "widths": [
+      480,
+      768,
+      1080,
+      1376
+    ],
+    "color": "#080808"
+  },
   "hero-sluier": {
     "path": "/assets/social/photos/hero-sluier",
     "width": 2880,
