@@ -17,7 +17,7 @@ const link = 'underline-offset-4 hover:underline'
  */
 export function SiteFooter() {
   return (
-    <footer className="flex flex-col bg-ink text-cream [html.snap-page_&]:min-h-[calc(100dvh-var(--header-h))] [html.snap-page_&]:snap-start [html.snap-page_&]:snap-always">
+    <footer className="flex flex-col bg-ink text-cream [html.snap-page_&]:min-h-[calc(100dvh-var(--header-h))] [html.snap-page_&]:scroll-mt-[var(--header-h)] [html.snap-page_&]:snap-start [html.snap-page_&]:snap-always">
       <div className="px-page mx-auto w-full max-w-page pt-10 md:pt-14">
         <motion.p {...reveal(0, 20)} className="font-script text-[clamp(1.5rem,5.5vw,2.75rem)] leading-tight text-blush-400">
           Levering &amp; last minute mogelijk

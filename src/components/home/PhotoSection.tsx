@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { MediaFrame } from '@/components/media/MediaFrame'
 import { reveal } from '@/components/motion/reveal'
 import { ReviewsCard } from './ReviewsCard'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useSectionProgress } from '@/hooks/useSectionProgress'
 import { roles } from '@/data/assets'
 
@@ -18,14 +19,21 @@ const mosaic = [
 ]
 
 /** Foto die tijdens het scrollen met eigen snelheid meebeweegt (alleen transform); in rust (0,5) staat hij op zijn plek. */
-function ParallaxPhoto({ progress, speed, ...props }: { progress: MotionValue<number>; speed: number } & React.ComponentProps<typeof motion.li>) {
+function ParallaxPhoto({
+  progress,
+  speed,
+  enabled,
+  ...props
+}: { progress: MotionValue<number>; speed: number; enabled: boolean } & React.ComponentProps<typeof motion.li>) {
   const y = useTransform(progress, [0, 1], [speed * 50, speed * -50])
-  return <motion.li {...props} style={{ ...props.style, y }} />
+  return <motion.li {...props} style={enabled ? { ...props.style, y } : props.style} />
 }
 
 export function PhotoSection() {
   const ref = useRef<HTMLElement>(null)
   const progress = useSectionProgress(ref, ['start end', 'end start'], 0.5)
+  // Mobiel: geen parallax-laag (die botste met de reveal-animatie op dezelfde `y`)
+  const mobile = useMediaQuery('(max-width: 1023.98px)')
   return (
     <section
       ref={ref}
@@ -39,6 +47,7 @@ export function PhotoSection() {
           <ParallaxPhoto
             key={i}
             progress={progress}
+            enabled={!mobile}
             speed={[0.6, -0.4, 0.9, -0.7][i] ?? 0}
             {...reveal(i * 0.1, 40, 0.2)}
             style={{ '--ar': mosaic[i]?.ratio } as React.CSSProperties}
