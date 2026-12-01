@@ -31,7 +31,7 @@ export function SocialSection() {
     <section
       id="volg-ons"
       aria-labelledby="social-title"
-      className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start snap-always flex-col justify-center gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-14"
+      className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start lg:snap-always flex-col justify-center gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-14"
     >
       <div className="lg:max-w-[480px]">
         <SectionHeading id="social-title" size="md">

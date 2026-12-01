@@ -39,7 +39,7 @@ export function PhotoSection() {
       ref={ref}
       id="fotos"
       aria-label="Foto's van FLORES."
-      className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start snap-always flex-col justify-center gap-3 lg:gap-6"
+      className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] scroll-mt-[var(--header-h)] max-w-page snap-start lg:snap-always flex-col justify-center gap-3 lg:gap-6"
     >
       <p className="font-script text-script-lg text-rose-700 lg:text-center">elk boeket vertelt een verhaal</p>
       <ul className="grid grid-cols-2 items-start gap-3 lg:flex lg:gap-6">
