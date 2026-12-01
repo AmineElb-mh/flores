@@ -30,7 +30,9 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 export default function ConfiguratorPage() {
   // Altijd bovenaan beginnen, ook als de bezoeker op een andere pagina al ver gescrold was
-  useLayoutEffect(() => window.scrollTo(0, 0), [])
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
   const bouquet = useBouquetStore((s) => s.bouquet)
   const setCount = useBouquetStore((s) => s.setCount)
   const reset = useBouquetStore((s) => s.reset)
@@ -52,6 +54,8 @@ export default function ConfiguratorPage() {
   const issues = useMemo(() => stepIssues(current, bouquet, now), [current, bouquet, now])
   const quote = useMemo(() => priceBouquet(bouquet), [bouquet])
   const isLast = step === STEPS.length - 1
+  // Extra's en levering veranderen het boeket niet: op mobiel klapt de preview dan in
+  const collapsePreview = current === 'extras' || current === 'levering'
 
   // ?rozen=50 vanuit de collectie
   useEffect(() => {
@@ -68,6 +72,7 @@ export default function ConfiguratorPage() {
     }
     headingRef.current?.focus({ preventScroll: true })
     scrollerRef.current?.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0 })
   }, [step])
 
   // Op smalle schermen scrolt de stappenbalk: houd de actieve stap in beeld
@@ -121,16 +126,24 @@ export default function ConfiguratorPage() {
         description="Kies het aantal rozen, één of twee kleuren, de afwerking en jouw woorden. Bekijk je boeket live in 3D."
         path="/configurator"
       />
-      {/* Vast kader: header + configurator = exact één scherm (dvh). Alleen de stap-inhoud scrolt, indien nodig. */}
-      <div className="px-page mx-auto flex h-[calc(100dvh-var(--header-h))] min-h-[520px] max-w-page flex-col overflow-hidden pb-[4.75rem] lg:pb-5">
+      {/* Desktop: vast kader van één scherm (dvh), alleen de stap-inhoud scrolt indien nodig.
+          Mobiel: gewone pagina met één scroll (geen scroll in een scroll); korte stappen passen zonder te scrollen. */}
+      <div className="px-page mx-auto flex max-w-page flex-col pb-[5.5rem] lg:h-[calc(100dvh-var(--header-h))] lg:min-h-[520px] lg:overflow-hidden lg:pb-5">
         <h1 className="sr-only lg:not-sr-only lg:font-display lg:text-5xl lg:font-normal [@media(height<820px)]:lg:sr-only">
           Jouw boeket
           <Dot />
         </h1>
 
-        <div className="grid min-h-0 flex-1 grid-rows-[calc(28*var(--sv))_minmax(0,1fr)] gap-2 lg:mt-3 lg:grid-cols-[1.35fr_1fr] lg:grid-rows-1 lg:gap-10">
+        <div className="flex flex-col gap-3 lg:mt-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[1.35fr_1fr] lg:grid-rows-1 lg:gap-10">
           {/* Preview — mobiel bovenaan, desktop rechts */}
-          <aside className="flex min-h-0 min-w-0 flex-col lg:order-2" aria-label="Voorbeeld van je boeket">
+          <aside
+            className={cn(
+              'flex min-w-0 shrink-0 flex-col overflow-hidden transition-[height] duration-300 lg:order-2 lg:h-auto lg:min-h-0 lg:overflow-visible',
+              // Mobiel: bij extra's en levering verandert het boeket niet, dus ruimte voor de keuzes
+              collapsePreview ? 'h-0' : 'h-[calc(26*var(--sv))]',
+            )}
+            aria-label="Voorbeeld van je boeket"
+          >
             <div className="relative min-h-0 flex-1 lg:min-h-[16rem]">
               <div className="absolute inset-0 rounded-arch bg-blush-400/35" aria-hidden="true" />
               <BouquetPreview bouquet={bouquet} className="absolute inset-0" />
@@ -138,8 +151,25 @@ export default function ConfiguratorPage() {
             <PriceSummary quote={quote} onSubmit={submit} compact className="relative mt-3 hidden max-h-[55%] shrink-0 lg:flex" />
           </aside>
 
-          <div className="flex min-h-0 min-w-0 flex-col lg:order-1">
-            <nav aria-label="Stappen" className="shrink-0">
+          <div className="flex min-w-0 flex-col lg:order-1 lg:min-h-0">
+            {/* Mobiel: voortgangsbalk (tik om terug te gaan), geen zijwaarts scrollende tabs */}
+            <ol aria-label="Voortgang" className="flex gap-1.5 lg:hidden">
+              {STEPS.map((s, i) => (
+                <li key={s.id} className="flex-1">
+                  <button
+                    type="button"
+                    onClick={() => goTo(i)}
+                    disabled={i > reached}
+                    aria-label={`Stap ${i + 1} van ${STEPS.length}: ${s.title}`}
+                    aria-current={i === step ? 'step' : undefined}
+                    className="group flex h-6 w-full items-center disabled:cursor-not-allowed"
+                  >
+                    <span className={cn('h-1.5 w-full rounded-full transition-colors', i === step ? 'bg-rose-700' : i <= reached ? 'bg-rose-700/35' : 'bg-line')} />
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <nav aria-label="Stappen" className="hidden shrink-0 lg:block">
               {/* Alle titels zijn altijd zichtbaar. Brede schermen: alles in één rij. Smaller: de rij scrolt
                   (met zachte randen) en de actieve stap staat steeds in het midden. */}
               <ol
@@ -167,7 +197,7 @@ export default function ConfiguratorPage() {
               </ol>
             </nav>
 
-            <div ref={scrollerRef} className="-mx-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-1 pt-4 pb-2 lg:pt-6">
+            <div ref={scrollerRef} className="-mx-1 px-1 pt-2 pb-2 lg:min-h-0 lg:flex-1 lg:overflow-x-hidden lg:overflow-y-auto lg:pt-6">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.section
                   key={current}
@@ -181,7 +211,7 @@ export default function ConfiguratorPage() {
                     id="stap-titel"
                     ref={headingRef}
                     tabIndex={-1}
-                    className="mb-4 text-label tracking-label uppercase outline-none lg:mb-5"
+                    className="mb-3 text-label tracking-label uppercase outline-none lg:mb-5"
                   >
                     <span className="font-display text-lg text-rose-700">{pad(step + 1)}.</span> {STEPS[step].title}
                   </h2>

@@ -25,6 +25,7 @@ function useHashScroll() {
 
 export function RootLayout() {
   useHashScroll()
+  const { pathname } = useLocation()
   return (
     <MotionConfig reducedMotion="user">
     <div className="flex min-h-svh flex-col overflow-x-clip">
@@ -41,7 +42,8 @@ export function RootLayout() {
           <Outlet />
         </Suspense>
       </main>
-      <SiteFooter />
+      {/* De configurator is één vast scherm: geen footer */}
+      {!pathname.startsWith('/configurator') && <SiteFooter />}
       <Toaster position="top-center" />
       <ScrollRestoration // De configurator opent altijd bovenaan (geen hersteld scrollpunt); andere pagina's onthouden hun positie
         getKey={(loc) => (loc.pathname.startsWith('/configurator') ? loc.key : loc.pathname)} />

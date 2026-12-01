@@ -139,7 +139,7 @@ export function DeliveryStep({ issues, showErrors, now }: { issues: Issues; show
         )}
       </p>
 
-      <div className={cn('mt-5 grid gap-6 lg:mt-6 lg:gap-8', mode !== 'last-minute' && 'lg:grid-cols-[auto_1fr]')}>
+      <div className={cn('mt-4 grid gap-4 lg:mt-6 lg:gap-8', mode !== 'last-minute' && 'lg:grid-cols-[auto_1fr]')}>
         {mode !== 'last-minute' && (
           <div>
             <p id="datum-label" className="font-display text-xl lg:text-2xl">
@@ -158,7 +158,7 @@ export function DeliveryStep({ issues, showErrors, now }: { issues: Issues; show
                 const iso = toISO(d)
                 return iso < first || iso > last || !isDateBookable(delivery.method, iso, now)
               }}
-              className="mt-2 rounded-panel bg-white p-2 shadow-panel [--cell-size:--spacing(10)] lg:[--cell-size:--spacing(8)]"
+              className="mt-2 rounded-panel bg-white p-2 shadow-panel [--cell-size:--spacing(9)] lg:[--cell-size:--spacing(8)]"
             />
             {showErrors && <FieldError>{issues.date}</FieldError>}
           </div>
