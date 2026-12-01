@@ -70,7 +70,7 @@ describe('lint', () => {
     expect(r({ ribbonColor: 'zwart', ribbonInk: 'wit' }).success).toBe(true)
     expect(r({ ribbonColor: 'zwart', ribbonInk: 'goud' }).success).toBe(true)
     expect(r({ ribbonColor: 'wit', ribbonInk: 'zwart' }).success).toBe(true)
-    expect(r({ ribbonColor: 'roze', ribbonInk: 'goud' }).success).toBe(true)
+    expect(r({ ribbonColor: 'roze', ribbonInk: 'goud' }).success).toBe(false) // goud op lichtroze is onleesbaar
     expect(r({ ribbonColor: 'roze', ribbonInk: 'zwart' }).success).toBe(true)
   })
   it('weigert onleesbare combinaties: dezelfde kleur, en wit op roze', () => {
@@ -90,17 +90,32 @@ describe('één personalisatie tegelijk', () => {
   const p = (x: object) => personalisationSchema.safeParse(x)
   it('accepteert er één', () => {
     expect(p({ letter: 'S' }).success).toBe(true)
-    expect(p({ names: 'Jakub & Narjiss', date: '28.11.2026' }).success).toBe(true) // naam + datum is één personalisatie
-    expect(p({ date: '28.11.2026' }).success).toBe(true)
+    expect(p({ names: 'Jakub & Narjiss', date: '2026-11-28' }).success).toBe(true) // naam + datum is één personalisatie
+    expect(p({ date: '2026-11-28' }).success).toBe(false) // de sluier heeft namen nodig
     expect(p({ ribbon: 'Voor altijd ja' }).success).toBe(true)
     expect(p({}).success).toBe(true)
   })
   it('weigert er twee of meer', () => {
-    for (const x of [{ letter: 'S', names: 'A' }, { letter: 'S', ribbon: 'Hoi' }, { date: '1.1', ribbon: 'Hoi' }, { letter: 'S', names: 'A', ribbon: 'Hoi' }]) {
+    for (const x of [{ letter: 'S', names: 'Ab' }, { letter: 'S', ribbon: 'Hoi' }, { names: 'Ab', date: '2026-01-01', ribbon: 'Hoi' }, { letter: 'S', names: 'Ab', ribbon: 'Hoi' }]) {
       const r = p(x)
       expect(r.success, JSON.stringify(x)).toBe(false)
       expect(r.error?.issues[0]?.message).toMatch(/Kies één personalisatie/)
     }
+  })
+})
+
+describe('sluier', () => {
+  it('valideert de namen', () => {
+    expect(parseP({ names: 'A' }).success).toBe(false)
+    expect(parseP({ names: 'Jan 4ever' }).success).toBe(false)
+    expect(parseP({ names: 'Jan 😀' }).success).toBe(false)
+    expect(parseP({ names: "Jean-Luc & D'Arcy" }).success).toBe(true)
+    expect(parseP({ names: 'a'.repeat(41) }).success).toBe(false)
+  })
+  it('neemt de datum als ISO-datum', () => {
+    expect(parseP({ names: 'Jakub & Narjiss', date: '2026-11-28' }).data?.date).toBe('2026-11-28')
+    expect(parseP({ names: 'Jakub', date: '28.11.2026' }).success).toBe(false)
+    expect(parseP({ names: 'Jakub', date: '2026-02-30' }).success).toBe(false)
   })
 })
 

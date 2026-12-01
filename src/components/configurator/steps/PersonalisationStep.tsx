@@ -23,6 +23,12 @@ import { FieldError, PillRadio, PillToggle } from '../ui/Pills'
 type FormIn = z.input<typeof personalisationSchema>
 type Key = 'letter' | 'names' | 'ribbon'
 
+/** Vandaag (lokaal) als jjjj-mm-dd, voor het min-attribuut van de datumkiezer. */
+const todayISO = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 const clean = (v?: string) => (v?.trim() ? v.trim() : undefined)
 
 const RIBBON_BG: Record<RibbonColor, string> = { wit: '#f7f4ee', zwart: '#141414', roze: '#f2b8c6' }
@@ -123,7 +129,7 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
           Bloemenletter
         </PillToggle>
         <PillToggle pressed={open.names} onPressedChange={(on) => choose('names', on)}>
-          Naam + datum
+          Sluier
         </PillToggle>
         <PillToggle pressed={open.ribbon} onPressedChange={(on) => choose('ribbon', on)}>
           Tekst op lint
@@ -162,6 +168,9 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
                 id="p-names"
                 placeholder="Jakub & Narjiss"
                 maxLength={40}
+                autoComplete="off"
+                autoCapitalize="words"
+                enterKeyHint="next"
                 aria-invalid={!!err('names')}
                 aria-describedby="p-names-err"
                 className="mt-2 h-12"
@@ -173,9 +182,8 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
               <Label htmlFor="p-date">Datum</Label>
               <Input
                 id="p-date"
-                placeholder="28.11.2026"
-                maxLength={20}
-                inputMode="numeric"
+                type="date"
+                min={todayISO()}
                 aria-invalid={!!err('date')}
                 aria-describedby="p-date-err"
                 className="mt-2 h-12 sm:w-40"
@@ -183,7 +191,7 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
               />
               <FieldError id="p-date-err">{err('date')}</FieldError>
             </div>
-            <p className="text-label text-ink-muted sm:col-span-2">In sierlijk schrift op een doorzichtige sluier over het boeket.</p>
+            <p className="text-label text-ink-muted sm:col-span-2">Namen en datum in sierlijk schrift op een doorzichtige sluier over het boeket. De datum is optioneel.</p>
           </div>
         )}
 
@@ -214,8 +222,12 @@ export function PersonalisationStep({ issues, showErrors }: { issues: Issues; sh
                 onChange={(c) =>
                   setPersonalisation({
                     ribbonColor: c,
-                    // Onleesbare combinatie (bv. zwart op zwart): dan terug naar goud
-                    ribbonInk: RIBBON_INK_CONFLICTS[c].includes(style.ink) ? DEFAULT_RIBBON_INK : style.ink,
+                    // Onleesbare combinatie (bv. zwart op zwart): dan naar goud, of de eerste leesbare kleur
+                    ribbonInk: RIBBON_INK_CONFLICTS[c].includes(style.ink)
+                      ? RIBBON_INK_CONFLICTS[c].includes(DEFAULT_RIBBON_INK)
+                        ? (Object.keys(RIBBON_INKS) as RibbonInk[]).find((k) => !RIBBON_INK_CONFLICTS[c].includes(k))
+                        : DEFAULT_RIBBON_INK
+                      : style.ink,
                   })
                 }
                 options={(Object.keys(RIBBON_COLORS) as RibbonColor[]).map((c) => ({

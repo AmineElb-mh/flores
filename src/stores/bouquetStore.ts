@@ -8,8 +8,8 @@ type Personalisation = DraftBouquet['personalisation']
 interface BouquetState {
   bouquet: DraftBouquet
   setCount: (count: RoseCount) => void
-  /** Kleur aan/uit. Met al 2 kleuren vervangt een nieuwe kleur de tweede. */
-  toggleColor: (color: ColorId) => void
+  /** Zet de kleur(en) van het boeket (1 of 2). */
+  setColors: (colors: ColorId[]) => void
   update: (patch: Partial<Omit<DraftBouquet, 'personalisation' | 'delivery'>>) => void
   setPersonalisation: (patch: Partial<Personalisation>) => void
   setExtra: (id: ExtraId, qty: number) => void
@@ -32,11 +32,7 @@ export const useBouquetStore = create<BouquetState>()(
       return {
         bouquet: DEFAULT_BOUQUET,
         setCount: (count) => patch(() => ({ count })),
-        toggleColor: (color) =>
-          patch(({ colors }) => {
-            if (colors.includes(color)) return colors.length > 1 ? { colors: colors.filter((c) => c !== color) } : {}
-            return { colors: colors.length < MAX_COLORS ? [...colors, color] : [colors[0], color] }
-          }),
+        setColors: (colors) => patch(() => ({ colors: colors.slice(0, MAX_COLORS) })),
         update: (p) => patch(() => p),
         setPersonalisation: (p) => patch((b) => ({ personalisation: { ...b.personalisation, ...p } })),
         setExtra: (id, qty) =>
@@ -59,7 +55,14 @@ export const useBouquetStore = create<BouquetState>()(
       partialize: (s) => ({ bouquet: s.bouquet }),
       migrate: (persisted) => persisted as { bouquet: unknown },
       merge: (persisted, current) => {
-        const parsed = draftBouquetSchema.safeParse((persisted as { bouquet?: unknown } | undefined)?.bouquet)
+        // Oudere opslag: gipskruid was een afwerking, nu een aparte optie
+        const raw = (persisted as { bouquet?: Record<string, unknown> } | undefined)?.bouquet
+        const migrated = raw && {
+          ...raw,
+          finish: raw.finish === 'gipskruid' ? 'folie-wit' : raw.finish,
+          gypsophila: raw.gypsophila ?? raw.finish === 'gipskruid',
+        }
+        const parsed = draftBouquetSchema.safeParse(migrated)
         return { ...current, bouquet: parsed.success ? parsed.data : DEFAULT_BOUQUET }
       },
     },

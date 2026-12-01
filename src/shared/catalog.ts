@@ -3,7 +3,7 @@
  * Bron: officiële prijslijst FLORES. (design/prijslijst.png). Bedragen in eurocent.
  *
  * [AANNAME, goedgekeurd 29-11-2026] Afwerking en personalisatie inbegrepen, behalve
- * tekst op lint (€ 5). Bezorging € 10, afhalen gratis. Waarden gemarkeerd met TODO
+ * tekst op lint (€ 5). Gipskruid-rand is optioneel (€ 10). Bezorging € 10, afhalen gratis. Waarden gemarkeerd met TODO
  * nog bevestigen bij FLORES.
  */
 
@@ -30,6 +30,8 @@ export const COLORS = {
   rood: { label: 'Rood' },
   roze: { label: 'Roze' },
   wit: { label: 'Wit' },
+  lila: { label: 'Lila' },
+  geel: { label: 'Geel' },
 } as const
 export type ColorId = keyof typeof COLORS
 export const MAX_COLORS = 2
@@ -39,15 +41,17 @@ export const LETTER_MIN_ROSES = 30
 
 /** Afwerkingen (parels en basket zijn op verzoek van de klant geschrapt, 29-11-2026). */
 export const FINISHES = {
-  gipskruid: { label: 'Gipskruid-rand', price: 0 }, // TODO prijs bevestigen
   'folie-wit': { label: 'Folie wit', price: 0 }, // TODO
   'folie-zwart': { label: 'Folie zwart', price: 0 }, // TODO
 } as const
 export type FinishId = keyof typeof FINISHES
 
+/** Gipskruid-rand: optioneel, los van de afwerking en niet inbegrepen. */
+export const GYPSOPHILA = { label: 'Gipskruid-rand', price: 1000 } as const
+
 /**
  * Lint: kleur van het lint en van de tekst. Niet elke combinatie is leesbaar: dezelfde kleur als het lint,
- * en wit op roze, worden geweigerd (zie RIBBON_INK_CONFLICTS).
+ * en wit of goud op roze, worden geweigerd (zie RIBBON_INK_CONFLICTS).
  */
 export const RIBBON_COLORS = { wit: { label: 'Wit' }, zwart: { label: 'Zwart' }, roze: { label: 'Roze' } } as const
 export const RIBBON_INKS = { goud: { label: 'Goud' }, wit: { label: 'Wit' }, zwart: { label: 'Zwart' } } as const
@@ -58,7 +62,7 @@ export const DEFAULT_RIBBON_INK: RibbonInk = 'goud'
 export const RIBBON_INK_CONFLICTS: Record<RibbonColor, RibbonInk[]> = {
   wit: ['wit'],
   zwart: ['zwart'],
-  roze: ['wit'],
+  roze: ['wit', 'goud'], // goud op lichtroze is slecht leesbaar
 }
 
 /** Eén personalisatie per boeket (klant, 29-11-2026); elke personalisatie kost hetzelfde. */

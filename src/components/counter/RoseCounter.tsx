@@ -1,6 +1,5 @@
 import { AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { RadioGroup } from 'radix-ui'
-import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { whatsappUrl } from '@/config/site'
 import { Dot } from '@/components/brand/Dot'
@@ -50,11 +49,8 @@ export function RoseCounter({ className, progress }: { className?: string; progr
   // Scroll-gekoppeld: het boeket groeit van 1 roos naar het gekozen aantal terwijl de sectie in beeld schuift
   const fallback = useMotionValue(1)
   const p = progress ?? fallback
-  const countMV = useMotionValue(count)
-  useEffect(() => countMV.set(count), [count, countMV])
   const media = roles[`collectie-${count}` as Role]
   const photo = !Array.isArray(media) && media.kind === 'photo' ? media.photo : null
-  const shown = useTransform(() => Math.max(1, Math.round(1 + (countMV.get() - 1) * p.get())))
 
   return (
     <div className={cn('grid items-center gap-5 lg:grid-cols-12 lg:gap-0', className)}>
@@ -68,17 +64,11 @@ export function RoseCounter({ className, progress }: { className?: string; progr
               key={count}
               count={count}
               colors={colors}
-              gypsophila
               progress={progress}
               className="animate-in fade-in-0 zoom-in-90 duration-500 motion-reduce:animate-none"
             />
           </div>
         )}
-        <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-cream/85 px-4 py-0.5 font-script text-2xl whitespace-nowrap text-rose-700 lg:bottom-6 lg:text-3xl">
-          <span aria-hidden="true">
-            <motion.span>{shown}</motion.span> rozen
-          </span>
-        </span>
       </div>
 
       <div className="lg:col-span-6 lg:col-start-7">
@@ -116,7 +106,6 @@ export function RoseCounter({ className, progress }: { className?: string; progr
             </span>
             <AnimatedEuro cents={price} />
           </p>
-          <p className="pb-1 text-nav text-ink-muted lg:pb-2">incl. gipskruid-rand</p>
         </div>
         <p className="mt-2 text-nav font-light lg:mt-3">
           Lint met tekst + {formatEuro(PERSONALISATION_PRICES.ribbon)} · Bezorging {formatEuro(DELIVERY.bezorgen.price)} ·

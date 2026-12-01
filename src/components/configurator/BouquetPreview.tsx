@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode 
 import { RoseCluster } from '@/components/roses/RoseCluster'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { cn } from '@/lib/utils'
+import { sluierDate } from '@/lib/format'
 import { ribbonStyle, type DraftBouquet } from '@/shared/bouquet'
 import { LETTER_MIN_ROSES } from '@/shared/catalog'
 
@@ -63,11 +64,11 @@ export function BouquetPreview({ bouquet, className }: { bouquet: DraftBouquet; 
   // 2D-terugval (zonder WebGL): rozen met de teksten er platgelegd overheen
   const fallback = (
     <div className="relative mx-auto w-[78%]">
-      <RoseCluster count={count} colors={colors} gypsophila={finish === 'gipskruid'} />
+      <RoseCluster count={count} colors={colors} gypsophila={bouquet.gypsophila} />
       {(p.names || p.date || p.ribbon) && (
         <div className="pointer-events-none absolute inset-x-0 top-[34%] text-center font-script text-white [text-shadow:0_1px_12px_rgba(60,0,10,.55)]">
           {p.names && <p className="text-[clamp(1.5rem,3.6vw,2.5rem)] leading-tight">{p.names}</p>}
-          {p.date && <p className="text-[clamp(1.1rem,2.2vw,1.6rem)]">{p.date}</p>}
+          {p.date && <p className="text-[clamp(1.1rem,2.2vw,1.6rem)]">{sluierDate(p.date)}</p>}
         </div>
       )}
     </div>
@@ -84,9 +85,10 @@ export function BouquetPreview({ bouquet, className }: { bouquet: DraftBouquet; 
                   count={count}
                   colors={colors}
                   finish={finish}
+                  gypsophila={bouquet.gypsophila}
                   letter={letter}
                   names={p.names}
-                  date={p.date}
+                  date={p.date && sluierDate(p.date)}
                   ribbon={p.ribbon}
                   ribbonColor={style.color}
                   ribbonInk={style.ink}

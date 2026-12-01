@@ -21,12 +21,13 @@ import { useFontsReady } from '@/hooks/useFontsReady'
 import { FlowerLetter, Ribbon, Veil } from './personalisation3d'
 
 /** Rozenkleuren in 3D (iets helderder dan de 2D-tokens: belichting dimt ze). */
-const ROSE_3D: Record<ColorId, string> = { rood: '#a3101f', roze: '#efa7ba', wit: '#f6f1e8' }
+const ROSE_3D: Record<ColorId, string> = { rood: '#a3101f', roze: '#efa7ba', wit: '#f6f1e8', lila: '#b79bd6', geel: '#f6e27f' }
 
 export interface BouquetSceneProps {
   count: number
   colors: ColorId[]
   finish: FinishId
+  gypsophila: boolean
   /** Bloemenletter (gipskruid) */
   letter?: string
   /** Namen en datum op de sluier */
@@ -170,14 +171,6 @@ function useWrapGeometry(layout: DomeLayout): { body: BufferGeometry; rim: Buffe
 function Wrap({ layout, finish }: { layout: DomeLayout; finish: FinishId }) {
   const { body, rim } = useWrapGeometry(layout)
 
-  if (finish === 'gipskruid') {
-    // Gipskruid-rand op witte tule (zoals hun ronde boeketten)
-    return (
-      <mesh geometry={body}>
-        <meshStandardMaterial color="#ffffff" roughness={1} transparent opacity={0.55} side={DoubleSide} depthWrite={false} />
-      </mesh>
-    )
-  }
   if (finish === 'folie-zwart') {
     // Doorschijnend rookgrijs papier met een zwarte bies, zoals op hun foto's
     return (
@@ -221,12 +214,14 @@ const lookTarget = (radius: number) => new Vector3(0, -0.4 - radius * 0.12, 0)
 
 /** Camera schuift vloeiend mee met de grootte van het boeket (alleen de afstand). */
 function CameraRig({ radius }: { radius: number }) {
-  const { camera } = useThree()
+  const { camera, size } = useThree()
   const offset = useRef(new Vector3())
   useFrame((_, dt) => {
     const target = lookTarget(radius)
     // Volledig boeket incl. verpakking (≈ radius + 1,5) in beeld bij fov 32°
-    const dist = ((radius + 1.6) / Math.tan((32 / 2) * (Math.PI / 180))) * 0.98
+    // Ruim genomen: het boeket staat schuin van boven en de verpakking hangt eronder; ook in smalle kaders niet afgesneden
+    const aspect = Math.max(0.5, Math.min(1, size.width / size.height))
+    const dist = ((radius + 1.6) / Math.tan((32 / 2) * (Math.PI / 180))) * 1.14 / aspect
     offset.current.copy(camera.position).sub(target)
     const current = offset.current.length()
     const next = current + (dist - current) * (1 - Math.exp(-dt * 4))
@@ -241,6 +236,7 @@ export default function BouquetScene({
   count,
   colors,
   finish,
+  gypsophila,
   letter,
   names,
   date,
@@ -276,7 +272,7 @@ export default function BouquetScene({
         {letter && <FlowerLetter layout={layout} letter={letter} slot={0} fontsReady={fontsReady} />}
         {ribbon && <Ribbon layout={layout} text={ribbon} color={ribbonColor} ink={ribbonInk} slot={0.04} fontsReady={fontsReady} />}
         {hasVeil && <Veil layout={layout} names={names} date={date} slot={0} fontsReady={fontsReady} />}
-        {finish === 'gipskruid' && <Gypsophila layout={layout} />}
+        {gypsophila && <Gypsophila layout={layout} />}
         <Wrap layout={layout} finish={finish} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, layout.edgeY - 2.85, 0]}>
           <planeGeometry args={[layout.radius * 3.4 + 3, layout.radius * 3.4 + 3]} />

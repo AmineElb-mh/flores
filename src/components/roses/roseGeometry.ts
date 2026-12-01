@@ -4,7 +4,7 @@
  * Coördinaten: viewBox -50 -50 100 100.
  */
 
-export type RoseTone = 'rood' | 'roze' | 'wit'
+export type RoseTone = 'rood' | 'roze' | 'wit' | 'lila' | 'geel'
 
 export const roseSymbolId = (tone: RoseTone) => `flores-rose-${tone}`
 export const GYPSOPHILA_ID = 'flores-gypsophila'
@@ -16,6 +16,8 @@ export const ROSE_PALETTES: Record<RoseTone, { core: string; base: string; edge:
   rood: { core: '#4a030c', base: '#8b0a1a', edge: '#c8283e', rim: '#e0566a', shade: '#6e0713' },
   roze: { core: '#b45a76', base: '#d98aa0', edge: '#f6c6d3', rim: '#fde7ee', shade: '#c97790' },
   wit: { core: '#cbbca6', base: '#ece4d6', edge: '#ffffff', rim: '#ffffff', shade: '#ddd2c1' },
+  lila: { core: '#7d5a9c', base: '#b79bd6', edge: '#dccdf0', rim: '#f0e8fa', shade: '#9a7dbb' },
+  geel: { core: '#c9a227', base: '#f6e08a', edge: '#fcefb4', rim: '#fff8d6', shade: '#e4cb6c' },
 }
 
 /** Eén bloemblad, wijzend naar boven vanuit de oorsprong, met licht golvende rand. */

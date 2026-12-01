@@ -49,9 +49,6 @@ export function SocialSection() {
             <TikTokIcon /> <span className="sr-only lg:not-sr-only">Volg ons op</span> TikTok
           </a>
         </div>
-        <p className="mt-4 max-w-[380px] text-label leading-snug text-ink-muted lg:mt-6">
-          Een video start pas als je op afspelen drukt. Dan laadt de TikTok-speler, met de cookies van TikTok.
-        </p>
       </div>
 
       {/* Mobiel: horizontaal swipen; desktop: drie kaders naast elkaar */}

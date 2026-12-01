@@ -32,9 +32,14 @@ describe('priceBouquet', () => {
   it('rekent € 5 voor elke personalisatie: bloemenletter, naam + datum of lint', () => {
     const base = priceBouquet(pickup).total
     expect(priceBouquet({ ...pickup, personalisation: { letter: 'S' } }).total).toBe(base + 500)
-    expect(priceBouquet({ ...pickup, personalisation: { names: 'Jakub & Narjiss', date: '28.11.2026' } }).total).toBe(base + 500)
-    expect(priceBouquet({ ...pickup, personalisation: { date: '28.11.2026' } }).total).toBe(base + 500) // naam + datum = één regel
+    expect(priceBouquet({ ...pickup, personalisation: { names: 'Jakub & Narjiss', date: '2026-11-28' } }).total).toBe(base + 500)
+    expect(priceBouquet({ ...pickup, personalisation: { date: '2026-11-28' } }).total).toBe(base + 500) // naam + datum = één regel
     expect(priceBouquet({ ...pickup, personalisation: { ribbon: 'Voor altijd ja, Sofie' } }).total).toBe(base + 500)
+  })
+
+  it('rekent € 10 voor de optionele gipskruid-rand', () => {
+    expect(priceBouquet({ ...pickup, gypsophila: true }).total - priceBouquet(pickup).total).toBe(1000)
+    expect(priceBouquet(pickup).lines.some((l) => l.id === 'gipskruid')).toBe(false)
   })
 
   it('vermenigvuldigt extra’s met het aantal', () => {
@@ -63,7 +68,7 @@ describe('priceBouquet', () => {
 
   it('toont regels zoals in het design', () => {
     const q = priceBouquet({ ...DEFAULT_BOUQUET, personalisation: { ribbon: 'Voor altijd ja, Sofie' }, delivery: { method: 'bezorgen' } })
-    expect(q.lines.map((l) => l.label)).toEqual(['30 rozen, rood', 'Gipskruid-rand', 'Lint met tekst', 'Bezorging'])
+    expect(q.lines.map((l) => l.label)).toEqual(['30 rozen, rood', 'Folie wit', 'Lint met tekst', 'Bezorging'])
   })
 
   it('rekent standaard de afhaalprijs: bezorging komt er pas bij als de klant dat kiest', () => {

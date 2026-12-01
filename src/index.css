@@ -10,14 +10,14 @@
 
 /* ---------- Fonts (zelf gehost, SIL OFL, uit de design-export) ---------- */
 @font-face {
-  font-family: "Bodoni Moda";
+  font-family: "Bodoni Moda Local";
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
   src: url("./assets/fonts/bodoni-moda-latin.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Bodoni Moda";
+  font-family: "Bodoni Moda Local";
   font-style: italic;
   font-weight: 400;
   font-display: swap;
@@ -115,7 +115,8 @@
   --color-ring: var(--ring);
 
   /* Typografie */
-  --font-display: "Bodoni Moda", "Didot", "Bodoni 72", serif;
+  --font-display: "Bodoni Moda Local", "Didot", "Bodoni 72", serif;
+  --font-hero: "Bodoni Moda", serif;
   --font-heading: var(--font-display);
   --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
   --font-script: "Pinyon Script", cursive;

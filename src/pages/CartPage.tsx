@@ -7,7 +7,7 @@ import { Seo } from '@/components/Seo'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { site } from '@/config/site'
 import { useNow } from '@/hooks/useNow'
-import { formatEuro } from '@/lib/format'
+import { formatEuro, sluierDate } from '@/lib/format'
 import { ribbonStyle, type Bouquet } from '@/shared/bouquet'
 import { RIBBON_COLORS, RIBBON_INKS } from '@/shared/catalog'
 import { checkTiming, SLOTS } from '@/shared/delivery'
@@ -23,7 +23,7 @@ const longDate = (iso: string) =>
 function personalisationText(b: Bouquet): string | null {
   const p = b.personalisation
   if (p.letter) return `Bloemenletter ‘${p.letter}’ van gipskruid`
-  if (p.names || p.date) return `Sluier met ${[p.names, p.date].filter(Boolean).join(' · ')}`
+  if (p.names || p.date) return `Sluier met ${[p.names, p.date && sluierDate(p.date)].filter(Boolean).join(' · ')}`
   if (p.ribbon) {
     const r = ribbonStyle(p)
     return `${RIBBON_COLORS[r.color].label} lint, ${RIBBON_INKS[r.ink].label.toLowerCase()} tekst: “${p.ribbon}”`
@@ -67,7 +67,7 @@ function CartLine({ item, now, onRemove }: { item: CartItem; now: Date; onRemove
     <li className="rounded-card bg-white p-4 shadow-panel lg:p-6">
       <div className="flex gap-4 lg:gap-6">
         <div className="grid size-20 shrink-0 place-items-center rounded-panel bg-gypsophila lg:size-28">
-          <RoseCluster count={bouquet.count} colors={bouquet.colors} gypsophila={bouquet.finish === 'gipskruid'} className="w-[84%]" />
+          <RoseCluster count={bouquet.count} colors={bouquet.colors} gypsophila={bouquet.gypsophila} className="w-[84%]" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">

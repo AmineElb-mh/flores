@@ -1,6 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { toast } from 'sonner'
@@ -29,6 +29,8 @@ import { useCartStore } from '@/stores/cartStore'
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export default function ConfiguratorPage() {
+  // Altijd bovenaan beginnen, ook als de bezoeker op een andere pagina al ver gescrold was
+  useLayoutEffect(() => window.scrollTo(0, 0), [])
   const bouquet = useBouquetStore((s) => s.bouquet)
   const setCount = useBouquetStore((s) => s.setCount)
   const reset = useBouquetStore((s) => s.reset)
@@ -129,14 +131,11 @@ export default function ConfiguratorPage() {
         <div className="grid min-h-0 flex-1 grid-rows-[calc(28*var(--sv))_minmax(0,1fr)] gap-2 lg:mt-3 lg:grid-cols-[1.35fr_1fr] lg:grid-rows-1 lg:gap-10">
           {/* Preview — mobiel bovenaan, desktop rechts */}
           <aside className="flex min-h-0 min-w-0 flex-col lg:order-2" aria-label="Voorbeeld van je boeket">
-            <div className="relative min-h-0 flex-1">
+            <div className="relative min-h-0 flex-1 lg:min-h-[16rem]">
               <div className="absolute inset-0 rounded-arch bg-blush-400/35" aria-hidden="true" />
               <BouquetPreview bouquet={bouquet} className="absolute inset-0" />
-              <p className="pointer-events-none absolute bottom-1 left-0 right-0 text-center text-label text-ink-muted lg:hidden">
-                {bouquet.count} rozen · draait vanzelf
-              </p>
             </div>
-            <PriceSummary quote={quote} onSubmit={submit} compact className="relative mt-3 hidden shrink-0 lg:block" />
+            <PriceSummary quote={quote} onSubmit={submit} compact className="relative mt-3 hidden max-h-[55%] shrink-0 lg:flex" />
           </aside>
 
           <div className="flex min-h-0 min-w-0 flex-col lg:order-1">

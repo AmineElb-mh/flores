@@ -4,7 +4,7 @@
  */
 import { addressSchema, colorsSchema, extrasSchema, personalisationSchema, type DraftBouquet } from '@/shared/bouquet'
 import { LETTER_MIN_ROSES } from '@/shared/catalog'
-import { checkTiming } from '@/shared/delivery'
+import { brusselsNow, checkTiming } from '@/shared/delivery'
 
 export const STEPS = [
   { id: 'aantal', title: 'Aantal rozen' },
@@ -33,6 +33,8 @@ export function stepIssues(step: StepId, b: DraftBouquet, now: Date): Issues {
     case 'personalisatie': {
       const r = personalisationSchema.safeParse(b.personalisation)
       const out: Issues = r.success ? {} : fromZod(r.error.issues)
+      if (b.personalisation.date && !out.date && b.personalisation.date < brusselsNow(now).date)
+        out.date = 'De datum ligt in het verleden.'
       if (b.personalisation.letter) {
         if (b.count < LETTER_MIN_ROSES) out.letter ??= `Een bloemenletter kan vanaf ${LETTER_MIN_ROSES} rozen. Kies in stap 01 een groter boeket.`
       }

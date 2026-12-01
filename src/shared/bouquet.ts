@@ -38,6 +38,28 @@ const optionalText = (max: number, label: string) =>
     .transform((v) => (v ? v : undefined))
     .optional()
 
+/** Namen op de sluier: letters (ook met accenten), spaties, & - ' . en ♥; minstens 2, hoogstens 40 tekens. */
+const NAMES = /^\p{L}[\p{L} .&'’\-♥]*$/u
+
+const sluierNames = z
+  .string()
+  .trim()
+  .refine((v) => v === '' || v.length >= 2, { error: 'Vul minstens 2 tekens in.' })
+  .refine((v) => v.length <= 40, { error: 'De namen mogen maximaal 40 tekens bevatten.' })
+  .refine((v) => v === '' || NAMES.test(v), {
+    error: 'Gebruik enkel letters, spaties en & - ’ . (geen cijfers of emoji).',
+  })
+  .transform((v) => (v ? v : undefined))
+  .optional()
+
+/** Datum op de sluier, bewaard als ISO (jjjj-mm-dd) en gedrukt als dd.mm.jjjj. */
+const sluierDate = z
+  .string()
+  .trim()
+  .refine((v) => v === '' || isValidISODate(v), { error: 'Kies een geldige datum.' })
+  .transform((v) => (v ? v : undefined))
+  .optional()
+
 export const personalisationSchema = z.object({
   /** Eén hoofdletter, gevormd met gipskruid-bloemetjes op het boeket (bloemenletter). */
   letter: z
@@ -47,10 +69,10 @@ export const personalisationSchema = z.object({
     .regex(/^[A-Z]?$/, { error: 'Kies één letter (A–Z).' })
     .transform((v) => (v ? v : undefined))
     .optional(),
-  /** Namen in script op een doorzichtig doek (sluier) over het boeket, bv. "Jakub & Narjiss". */
-  names: optionalText(40, 'De namen'),
-  /** Datum in script, vrij formaat zoals op hun boeketten (bv. 28.11.2026). */
-  date: optionalText(20, 'De datum'),
+  /** Namen in script op een doorzichtige sluier over het boeket, bv. "Jakub & Narjiss". */
+  names: sluierNames,
+  /** Datum in script op de sluier (ISO, bv. 2026-11-28). */
+  date: sluierDate,
   /** Tekst op het lint. */
   ribbon: optionalText(40, 'De linttekst'),
   /** Wit of zwart lint (standaard wit). */
@@ -60,7 +82,8 @@ export const personalisationSchema = z.object({
 }).superRefine((p, ctx) => {
   // Maximaal één personalisatie tegelijk
   const chosen = [!!p.letter, !!(p.names || p.date), !!p.ribbon].filter(Boolean).length
-  if (chosen > 1) ctx.addIssue({ code: 'custom', path: [], message: 'Kies één personalisatie: een bloemenletter, naam + datum of tekst op lint.' })
+  if (chosen > 1) ctx.addIssue({ code: 'custom', path: [], message: 'Kies één personalisatie: een bloemenletter, sluier of tekst op lint.' })
+  if (p.date && !p.names) ctx.addIssue({ code: 'custom', path: ['names'], message: 'Vul de namen in voor op de sluier.' })
   // Onleesbare tekstkleur op het lint
   const color = p.ribbonColor ?? DEFAULT_RIBBON_COLOR
   const ink = p.ribbonInk ?? DEFAULT_RIBBON_INK
@@ -98,6 +121,8 @@ const coreShape = {
   count: z.literal(ROSE_COUNTS, { error: 'Kies een aantal rozen.' }),
   colors: colorsSchema,
   finish: z.enum(keysOf(FINISHES)),
+  /** Gipskruid-rand (optioneel, € 10). */
+  gypsophila: z.boolean(),
   personalisation: personalisationSchema,
   extras: extrasSchema,
 }
@@ -170,11 +195,12 @@ export type DraftBouquet = z.output<typeof draftBouquetSchema>
 export type Bouquet = z.output<typeof bouquetSchema>
 export type BouquetInput = z.input<typeof bouquetSchema>
 
-/** Startwaarden: 30 rozen, rood, gipskruid-rand en afhalen (bezorging, € 10, kiest de klant pas in de laatste stap). */
+/** Startwaarden: 30 rozen, rood, witte folie zonder gipskruid-rand en afhalen (bezorging, € 10, kiest de klant pas in de laatste stap). */
 export const DEFAULT_BOUQUET: DraftBouquet = {
   count: 30,
   colors: ['rood'],
-  finish: 'gipskruid',
+  finish: 'folie-wit',
+  gypsophila: false,
   personalisation: {},
   extras: [],
   delivery: { method: 'afhalen', address: { ...EMPTY_ADDRESS } },

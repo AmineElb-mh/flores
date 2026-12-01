@@ -22,9 +22,6 @@ export function CountStep() {
           ariaLabel: `${t.count} rozen, ${formatEuro(t.price)}`,
         }))}
       />
-      <p className="mt-5 text-nav font-light text-ink-muted">
-        Van tien rozen die fluisteren tot honderdvijftig die het uitschreeuwen.
-      </p>
       {letter && count < LETTER_MIN_ROSES && (
         <p className="mt-3 text-nav text-destructive">
           Je koos een bloemenletter. Die kan vanaf {LETTER_MIN_ROSES} rozen.

@@ -43,7 +43,8 @@ export function RootLayout() {
       </main>
       <SiteFooter />
       <Toaster position="top-center" />
-      <ScrollRestoration getKey={(loc) => loc.pathname} />
+      <ScrollRestoration // De configurator opent altijd bovenaan (geen hersteld scrollpunt); andere pagina's onthouden hun positie
+        getKey={(loc) => (loc.pathname.startsWith('/configurator') ? loc.key : loc.pathname)} />
     </div>
     </MotionConfig>
   )
